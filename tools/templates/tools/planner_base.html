@@ -1,0 +1,481 @@
+{% extends 'base.html' %}
+{% block title %}Six Figure Planner - The CEO Method{% endblock %}
+
+{% block extra_head %}
+<style>
+.app { padding: 1rem 0; font-family: var(--font-stack); }
+.nav { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 1.5rem; }
+.nb { padding: 7px 16px; font-size: 13px; border-radius: var(--radius-md); border: 0.5px solid var(--color-border-main); background: transparent; color: var(--color-text-muted); cursor: pointer; font-family: var(--font-stack); transition: all .15s; text-decoration: none; }
+.nb:hover { background: rgba(255,255,255,0.05); color: var(--color-text-main); }
+.nb.active { background: var(--color-text-main); color: #000; border-color: var(--color-text-main); }
+
+.stitle { font-size: 18px; font-weight: 500; color: var(--color-text-main); margin-bottom: 4px; }
+.ssub { font-size: 13px; color: var(--color-text-muted); margin-bottom: 1.25rem; }
+.card-planner { background: var(--color-bg-card); border: 0.5px solid var(--color-border-main); border-radius: var(--radius-lg); padding: 1rem 1.25rem; margin-bottom: 1rem; }
+.mg { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 1rem; }
+.metric { background: var(--color-bg-input); border-radius: var(--radius-md); padding: 12px; text-align: center; }
+.ml { font-size: 11px; color: var(--color-text-muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 6px; }
+.mv { font-size: 20px; font-weight: 500; color: var(--color-text-main); }
+.mv.green { color: #1D9E75; }
+.mv.amber { color: #BA7517; }
+.mv.blue { color: #185FA5; }
+.mv.red { color: #A32D2D; }
+
+.cr { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.cr label { font-size: 13px; color: var(--color-text-muted); min-width: 190px; }
+.cr input[type=range] { flex: 1; }
+.cr .val { font-size: 13px; font-weight: 500; min-width: 80px; text-align: right; color: var(--color-text-main); }
+.cr input[type=number] { width: 120px; padding: 5px 10px; font-size: 13px; border-radius: var(--radius-md); border: 0.5px solid var(--color-border-main); background: var(--color-bg-card); color: var(--color-text-main); font-family: var(--font-stack); }
+
+.tw { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; padding: 8px 10px; color: var(--color-text-muted); font-weight: 400; border-bottom: 0.5px solid var(--color-border-main); white-space: nowrap; }
+td { padding: 7px 10px; color: var(--color-text-main); border-bottom: 0.5px solid var(--color-border-main); white-space: nowrap; }
+tr:last-child td { border-bottom: none; }
+tr.yr td { font-weight: 500; background: rgba(255,255,255,0.02); }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 11px; }
+.badge.green { background: rgba(29, 158, 117, 0.2); color: #1D9E75; }
+.badge.amber { background: rgba(186, 117, 23, 0.2); color: #BA7517; }
+.badge.red { background: rgba(163, 45, 45, 0.2); color: #A32D2D; }
+.ai { width: 100%; padding: 4px 8px; font-size: 12px; border-radius: var(--radius-md); border: 0.5px solid var(--color-border-main); background: var(--color-bg-card); color: var(--color-text-main); font-family: var(--font-stack); text-align: right; }
+
+.info-box { background: rgba(55, 138, 221, 0.1); border: 0.5px solid rgba(55, 138, 221, 0.3); border-radius: var(--radius-md); padding: 10px 14px; font-size: 12px; color: #378ADD; margin-bottom: 1rem; line-height: 1.6; }
+.warn-box { background: rgba(186, 117, 23, 0.1); border: 0.5px solid rgba(186, 117, 23, 0.3); border-radius: var(--radius-md); padding: 10px 14px; font-size: 12px; color: #BA7517; margin-bottom: 1rem; line-height: 1.6; }
+
+.prop-firm-card { border: 0.5px solid var(--color-border-main); border-radius: var(--radius-lg); padding: 1rem; margin-bottom: 10px; background: var(--color-bg-card); }
+.pfh { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.pft { font-size: 14px; font-weight: 500; color: var(--color-text-main); }
+.del-btn { padding: 4px 12px; font-size: 12px; border-radius: var(--radius-md); border: 0.5px solid var(--color-border-main); background: transparent; color: var(--color-text-muted); cursor: pointer; font-family: var(--font-stack); }
+.del-btn:hover { background: rgba(163, 45, 45, 0.2); color: #A32D2D; border-color: #A32D2D; }
+.add-btn { padding: 8px 16px; font-size: 13px; border-radius: var(--radius-md); border: 0.5px solid var(--color-border-main); background: transparent; color: var(--color-text-main); cursor: pointer; font-family: var(--font-stack); margin-bottom: 1rem; }
+.add-btn:hover { background: rgba(255,255,255,0.05); }
+
+.export-btn { padding: 10px 20px; font-size: 13px; font-weight: 500; border-radius: var(--radius-md); border: 0.5px solid #1D9E75; background: rgba(29, 158, 117, 0.2); color: #1D9E75; cursor: pointer; font-family: var(--font-stack); margin-right: 10px; transition: all 0.2s; }
+.export-btn:hover { background: rgba(29, 158, 117, 0.4); }
+
+.pf-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; }
+.pf-field { display: flex; flex-direction: column; gap: 4px; }
+.pf-field label { font-size: 11px; color: var(--color-text-muted); }
+.pf-field input { padding: 8px 10px; font-size: 13px; border-radius: 4px; border: 1px solid var(--color-border-main); background: var(--color-bg-input); color: var(--color-text-main); font-family: var(--font-stack); transition: all 0.2s; }
+.pf-field input:focus, .pf-field input:hover { border-color: var(--color-gold-main); outline: none; }
+
+.wd-mode-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 1rem; }
+.wd-mode { border: 0.5px solid var(--color-border-main); border-radius: var(--radius-lg); padding: 1rem; cursor: pointer; transition: border .15s; }
+.wd-mode.selected { border: 2px solid #185FA5; }
+.wd-mode-title { font-size: 14px; font-weight: 500; color: var(--color-text-main); margin-bottom: 4px; }
+.wd-mode-desc { font-size: 12px; color: var(--color-text-muted); line-height: 1.5; }
+.divider { height: 0.5px; background: var(--color-border-main); margin: 1rem 0; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="app">
+    <h1 style="margin-bottom: 0.5rem; color: #fff;">Six Figure Planner</h1>
+    <p style="color: var(--color-text-muted); margin-bottom: 2rem;">Map out your profitability and compounding targets across personal and prop firm accounts.</p>
+
+    <!-- Sub Navigation -->
+    <div class="nav" style="align-items: center;">
+        <a href="{% url 'planner' %}" class="nb {% if request.resolver_match.url_name == 'planner' %}active{% endif %}">Dashboard</a>
+        <a href="{% url 'planner_personal' %}" class="nb {% if request.resolver_match.url_name == 'planner_personal' %}active{% endif %}">Personal account</a>
+        <a href="{% url 'planner_prop_firms' %}" class="nb {% if request.resolver_match.url_name == 'planner_prop_firms' %}active{% endif %}">Prop firms</a>
+        <a href="{% url 'planner_withdrawal' %}" class="nb {% if request.resolver_match.url_name == 'planner_withdrawal' %}active{% endif %}">Withdrawal planner</a>
+        <a href="{% url 'planner_finance' %}" class="nb {% if request.resolver_match.url_name == 'planner_finance' %}active{% endif %}">Finance planner</a>
+        
+        <button class="export-btn" style="margin-left: auto; margin-right: 0;" onclick="exportExcel()">Export Plan (Excel)</button>
+    </div>
+
+    <!-- Planner Content -->
+    <div class="planner-content">
+        {% block planner_content %}
+        {% endblock %}
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+// --- CORE JS LOGIC ---
+const fmtN = n => '$' + Math.round(n).toLocaleString();
+const fmtK = n => { if(n>=1e6) return '$'+(n/1e6).toFixed(2)+'M'; if(n>=1e3) return '$'+(n/1000).toFixed(1)+'k'; return '$'+Math.round(n); };
+
+let savedFirms = localStorage.getItem('ceo_prop_firms');
+let propFirms = savedFirms ? JSON.parse(savedFirms) : [
+  {id:1,name:'FTMO',size:50000,rate:5,split:80,accounts:1},
+  {id:2,name:'MyForexFunds',size:25000,rate:5,split:85,accounts:1}
+];
+let pfIdCounter = parseInt(localStorage.getItem('ceo_pf_counter')) || 3;
+
+function saveState() {
+  localStorage.setItem('ceo_prop_firms', JSON.stringify(propFirms));
+  localStorage.setItem('ceo_pf_counter', pfIdCounter);
+}
+
+// Global Chart Instances
+let wdMode = 'none';
+let dashChart, pChart, pfChart, wdChart;
+const pfColors = ['#378ADD','#1D9E75','#BA7517','#D85A30','#7F77DD','#D4537E'];
+
+// Finance Categories
+const finCats = ['Housing','Utilities','Food','Transportation','Healthcare','Insurance','Personal spending','Debt payments','Savings & investments','Children','Miscellaneous','Vacation/travel','Other'];
+const finDefs = {a:[1200,250,600,300,200,150,300,400,500,0,200,100,0],t:[1000,200,500,250,180,130,200,300,600,0,150,80,0]};
+
+// Prop Firm Logic
+function addPropFirm(firm) {
+  const f = firm || {id:pfIdCounter++,name:'New firm',size:10000,rate:5,split:80,accounts:1};
+  if(!firm) propFirms.push(f);
+  renderPropFirms();
+  calcAll();
+}
+
+function removePropFirm(id) {
+  propFirms = propFirms.filter(f=>f.id!==id);
+  renderPropFirms();
+  calcAll();
+}
+
+function renderPropFirms() {
+  const c = document.getElementById('prop-firms-container');
+  if(!c) return;
+  c.innerHTML = '';
+  propFirms.forEach((f,i) => {
+    const col = pfColors[i % pfColors.length];
+    const d = document.createElement('div');
+    d.className = 'prop-firm-card';
+    d.style.borderLeft = '3px solid '+col;
+    d.innerHTML = `
+      <div class="pfh">
+        <span class="pft" style="color:${col}">${f.name}</span>
+        <button class="del-btn" onclick="removePropFirm(${f.id})">Remove</button>
+      </div>
+      <div class="pf-grid">
+        <div class="pf-field"><label>Firm name</label><input type="text" value="${f.name}" onchange="updatePF(${f.id},'name',this.value)"></div>
+        <div class="pf-field"><label>Account size ($)</label><input type="number" value="${f.size}" min="1000" onchange="updatePF(${f.id},'size',+this.value)"></div>
+        <div class="pf-field"><label>Monthly profit target (%)</label><input type="number" value="${f.rate}" min="1" max="15" step="0.5" onchange="updatePF(${f.id},'rate',+this.value)"></div>
+        <div class="pf-field"><label>Payout split (%)</label><input type="number" value="${f.split}" min="50" max="95" onchange="updatePF(${f.id},'split',+this.value)"></div>
+        <div class="pf-field"><label>Number of accounts</label><input type="number" value="${f.accounts}" min="1" max="20" onchange="updatePF(${f.id},'accounts',+this.value)"></div>
+        <div class="pf-field"><label>Monthly payout</label><div style="font-size:16px;font-weight:500;padding-top:6px;color:#1D9E75">${fmtN(f.size * f.accounts * (f.rate/100) * (f.split/100))}</div></div>
+      </div>`;
+    c.appendChild(d);
+  });
+}
+
+function updatePF(id, key, val) {
+  const f = propFirms.find(x=>x.id===id);
+  if(f) { f[key]=val; renderPropFirms(); calcAll(); }
+}
+
+// Withdrawal Logic
+function setWdMode(mode) {
+  wdMode = mode;
+  ['none','fixed','percent','target'].forEach(m => {
+    const el = document.getElementById('wm-'+m);
+    if(el) el.classList.toggle('selected', m===mode);
+  });
+  const inp = document.getElementById('wd-inputs');
+  if(!inp) return;
+  if(mode==='none') inp.innerHTML='';
+  else if(mode==='fixed') inp.innerHTML=`
+    <div class="cr" style="margin-top:12px"><label>Start withdrawing from month</label><input type="number" id="wd-start" value="24" min="1" oninput="calcAll()"></div>
+    <div class="cr"><label>Monthly withdrawal amount ($)</label><input type="number" id="wd-amount" value="1000" min="100" oninput="calcAll()"></div>`;
+  else if(mode==='percent') inp.innerHTML=`
+    <div class="cr" style="margin-top:12px"><label>Start withdrawing from month</label><input type="number" id="wd-start" value="12" min="1" oninput="calcAll()"></div>
+    <div class="cr"><label>% of monthly profit to withdraw</label><input type="range" id="wd-pct" min="10" max="90" step="5" value="30" oninput="document.getElementById('wd-pct-out').textContent=this.value+'%';calcAll()"><span class="val" id="wd-pct-out">30%</span></div>`;
+  else if(mode==='target') inp.innerHTML=`
+    <div class="cr" style="margin-top:12px"><label>Monthly living expenses ($)</label><input type="number" id="wd-living" value="3000" min="500" oninput="calcAll()"></div>
+    <div class="cr"><label>Start replacing income from month</label><input type="number" id="wd-start" value="18" min="1" oninput="calcAll()"></div>`;
+  calcAll();
+}
+
+function getWdAmount(month, bal, rate) {
+  if(wdMode==='none') return 0;
+  const start = parseInt(document.getElementById('wd-start')?.value)||999;
+  if(month < start) return 0;
+  if(wdMode==='fixed') return parseFloat(document.getElementById('wd-amount')?.value)||0;
+  if(wdMode==='percent') { const pct=(parseFloat(document.getElementById('wd-pct')?.value)||30)/100; return bal*rate*pct; }
+  if(wdMode==='target') { const liv=parseFloat(document.getElementById('wd-living')?.value)||3000; return Math.min(bal*rate, liv); }
+  return 0;
+}
+
+// Finance Logic
+function buildFinRows() {
+  const c = document.getElementById('fin-rows');
+  if(!c||c.children.length>0) return;
+  finCats.forEach((cat,i) => {
+    const row = document.createElement('div');
+    row.style.cssText='display:grid;grid-template-columns:2fr 1.2fr 1.2fr 1fr 2fr;gap:8px;align-items:center;padding:8px 0;border-bottom:0.5px solid var(--color-border-main)';
+    row.innerHTML=`<div style="font-size:13px;color:var(--color-text-main)">${cat}</div>
+      <input class="ai" style="text-align:right" type="number" id="fa-${i}" value="${finDefs.a[i]}" min="0" oninput="updateFin()">
+      <input class="ai" style="text-align:right" type="number" id="ft-${i}" value="${finDefs.t[i]}" min="0" oninput="updateFin()">
+      <div style="font-size:13px;font-weight:500;text-align:right" id="fd-${i}">—</div>
+      <input class="ai" style="text-align:left" type="text" placeholder="How to cut..." id="fn-${i}">`;
+    c.appendChild(row);
+  });
+  updateFin();
+}
+
+function updateFin() {
+  let ta=0,tt=0;
+  finCats.forEach((cat,i)=>{
+    const a=parseFloat(document.getElementById('fa-'+i)?.value)||0;
+    const t=parseFloat(document.getElementById('ft-'+i)?.value)||0;
+    const d=a-t; ta+=a; tt+=t;
+    const el=document.getElementById('fd-'+i);
+    if(el){
+      let isBad = d > 0;
+      if (cat === 'Savings & investments') {
+          isBad = d < 0; 
+      }
+      el.textContent=(isBad?'-':'+')+'$'+Math.abs(Math.round(d)).toLocaleString();
+      el.style.color=isBad?'#A32D2D':'#1D9E75';
+    }
+  });
+  
+  if(!document.getElementById('fin-at')) return;
+  const diff=ta-tt;
+  document.getElementById('fin-at').textContent=fmtN(ta);
+  document.getElementById('fin-tt').textContent=fmtN(tt);
+  const dt=document.getElementById('fin-dt');
+  dt.textContent=(diff>0?'Over ':'Saving ')+fmtN(Math.abs(diff));
+  dt.style.color=diff>0?'#A32D2D':'#1D9E75';
+  document.getElementById('fin-metrics').innerHTML=`
+    <div class="metric"><div class="ml">Total actual</div><div class="mv">${fmtN(ta)}</div></div>
+    <div class="metric"><div class="ml">Total target</div><div class="mv">${fmtN(tt)}</div></div>
+    <div class="metric"><div class="ml">${diff>0?'Overspend':'Potential saving'}</div><div class="mv ${diff>0?'red':'green'}">${fmtN(Math.abs(diff))}</div></div>
+    <div class="metric"><div class="ml">Extra for account</div><div class="mv green">${fmtN(Math.max(0,tt-ta))}</div></div>`;
+}
+
+// --- MASTER CALCULATOR ---
+function calcAll() {
+  // If inputs are missing on the current page, fallback to defaults or saved states
+  // We will persist key inputs into localStorage so they survive page loads
+  let start = parseFloat(localStorage.getItem('ceo_planner_start')) || 5000;
+  let add = parseFloat(localStorage.getItem('ceo_planner_add')) || 200;
+  let rate = parseFloat(localStorage.getItem('ceo_planner_rate')) || 3;
+  let target = parseFloat(localStorage.getItem('ceo_planner_target')) || 5000;
+
+  // If we are on the Personal page, update from live inputs and save
+  if(document.getElementById('p-start')) {
+     start = parseFloat(document.getElementById('p-start').value) || start;
+     add = parseFloat(document.getElementById('p-add').value) || add;
+     rate = parseFloat(document.getElementById('p-rate').value) || rate;
+     target = parseFloat(document.getElementById('p-target').value) || target;
+     localStorage.setItem('ceo_planner_start', start);
+     localStorage.setItem('ceo_planner_add', add);
+     localStorage.setItem('ceo_planner_rate', rate);
+     localStorage.setItem('ceo_planner_target', target);
+     
+     const rateOut=document.getElementById('p-rate-out');
+     if(rateOut) rateOut.textContent=rate.toFixed(1)+'%';
+  }
+
+  rate = rate / 100;
+  const totalPFPayout = propFirms.reduce((s,f)=>s+f.size*f.accounts*(f.rate/100)*(f.split/100),0);
+
+  let bals=[],balsC=[],months=[];
+  let bal=start,balC=start;
+  let retireMonth=null;
+  for(let m=0;m<=60;m++){
+    months.push(m);
+    bals.push(Math.round(bal));
+    balsC.push(Math.round(balC));
+    if(bal*rate>=target&&!retireMonth) retireMonth=m;
+    bal=(bal+add)*(1+rate);
+    balC=(balC+add+totalPFPayout)*(1+rate);
+  }
+
+  // Personal Page Update
+  const pMetrics = document.getElementById('p-metrics');
+  if(pMetrics) {
+      pMetrics.innerHTML=`
+        <div class="metric"><div class="ml">Year 1</div><div class="mv">${fmtK(bals[12])}</div></div>
+        <div class="metric"><div class="ml">Year 3</div><div class="mv">${fmtK(bals[36])}</div></div>
+        <div class="metric"><div class="ml">Year 5</div><div class="mv green">${fmtK(bals[60])}</div></div>
+        <div class="metric"><div class="ml">Monthly profit yr 5</div><div class="mv green">${fmtK(bals[60]*rate)}</div></div>
+        <div class="metric"><div class="ml">Retire month</div><div class="mv ${retireMonth?'green':'amber'}">${retireMonth?'Month '+retireMonth:'>5 yrs'}</div></div>`;
+
+      if(pChart) pChart.destroy();
+      const pCanvas = document.getElementById('pChart');
+      if(pCanvas) {
+          pChart=new Chart(pCanvas,{type:'line',data:{labels:months,datasets:[{label:'Balance',data:bals,borderColor:'#1D9E75',backgroundColor:'rgba(29,158,117,.08)',fill:true,tension:0.3,pointRadius:0,borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{maxTicksLimit:12},grid:{color:'rgba(128,128,128,.1)'}},y:{ticks:{callback:v=>fmtK(v)},grid:{color:'rgba(128,128,128,.1)'}}}}});
+      }
+      buildPersonalTable(start,add,rate);
+  }
+
+  // Prop Firms Page Update
+  const pfTotalMetrics = document.getElementById('pf-total-metrics');
+  if(pfTotalMetrics) {
+      const pfPayouts=propFirms.map(f=>f.size*f.accounts*(f.rate/100)*(f.split/100));
+      const pfTotal=pfPayouts.reduce((s,v)=>s+v,0);
+      pfTotalMetrics.innerHTML=`
+        <div class="metric"><div class="ml">Total funded capital</div><div class="mv">${fmtK(propFirms.reduce((s,f)=>s+f.size*f.accounts,0))}</div></div>
+        <div class="metric"><div class="ml">Total monthly payouts</div><div class="mv green">${fmtN(pfTotal)}</div></div>
+        <div class="metric"><div class="ml">Annual payouts</div><div class="mv green">${fmtN(pfTotal*12)}</div></div>
+        <div class="metric"><div class="ml">Number of firms</div><div class="mv blue">${propFirms.length}</div></div>`;
+
+      const pfLegend=document.getElementById('pf-legend');
+      if(pfLegend) pfLegend.innerHTML=propFirms.map((f,i)=>`<span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:${pfColors[i%pfColors.length]}"></span>${f.name}: ${fmtN(pfPayouts[i])}/mo</span>`).join('');
+
+      if(pfChart) pfChart.destroy();
+      const pfCanvas=document.getElementById('pfChart');
+      if(pfCanvas&&propFirms.length>0){
+        pfChart=new Chart(pfCanvas,{type:'bar',data:{labels:Array.from({length:12},(_,i)=>'M'+(i+1)),datasets:propFirms.map((f,i)=>({label:f.name,data:Array(12).fill(Math.round(f.size*f.accounts*(f.rate/100)*(f.split/100))),backgroundColor:pfColors[i%pfColors.length],borderRadius:3}))},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{stacked:true,ticks:{autoSkip:false}},y:{stacked:true,ticks:{callback:v=>fmtN(v)},grid:{color:'rgba(128,128,128,.1)'}}}}});
+      }
+
+      buildPFTable(pfPayouts);
+  }
+
+  calcWithdrawal(start,add,rate);
+  updateDashboard(bals,balsC,months,totalPFPayout,rate);
+  saveState();
+}
+
+function buildPersonalTable(start,add,rate) {
+  const tbody=document.getElementById('p-tbody');
+  if(!tbody) return;
+  tbody.innerHTML='';
+  const years=['YEAR 0','YEAR 1','YEAR 2','YEAR 3','YEAR 4','YEAR 5'];
+  let bal=start;
+  for(let m=0;m<=60;m++){
+    const isY=m>0&&m%12===0;
+    const tr=document.createElement('tr');
+    if(isY) tr.className='yr';
+    tr.innerHTML=`<td>${isY?years[m/12]:''}</td><td>${m}</td><td>${fmtN(bal)}</td><td>${fmtN(bal*rate)}</td><td><input class="ai" type="number" placeholder="Actual" oninput="vsplan(this,${Math.round(bal)})"></td><td id="vs-${m}">—</td>`;
+    tbody.appendChild(tr);
+    bal=(bal+add)*(1+rate);
+  }
+}
+
+function vsplan(inp,proj){
+  const v=parseFloat(inp.value);
+  const td=inp.closest('tr').lastElementChild;
+  if(!isNaN(v)){const d=v-proj;td.innerHTML=`<span class="badge ${d>=0?'green':'amber'}">${d>=0?'+':''}${fmtN(d)}</span>`;}
+}
+
+function buildPFTable(payouts) {
+  const tbody=document.getElementById('pf-tbody');
+  if(!tbody) return;
+  tbody.innerHTML='';
+  for(let m=1;m<=6;m++){
+    propFirms.forEach((f,i)=>{
+      const tr=document.createElement('tr');
+      tr.innerHTML=`<td>M${m}</td><td style="color:${pfColors[i%pfColors.length]}">${f.name}</td><td>${fmtN(payouts[i])}</td><td><input class="ai" type="number" placeholder="Actual" style="width:100px"></td><td><input type="checkbox" style="accent-color:#1D9E75;width:16px;height:16px;cursor:pointer"></td>`;
+      tbody.appendChild(tr);
+    });
+  }
+}
+
+function calcWithdrawal(start,add,rate) {
+  const wdMetrics = document.getElementById('wd-metrics');
+  if(!wdMetrics) return;
+
+  let balNo=start,balWd=start;
+  const rowsNo=[],rowsWd=[],wds=[];
+  for(let m=0;m<=60;m++){
+    rowsNo.push(Math.round(balNo));
+    const rawWd=getWdAmount(m,balWd,rate);
+    const wd = Math.max(0, Math.min(rawWd, balWd + add));
+    wds.push(Math.round(wd));
+    rowsWd.push(Math.round(balWd));
+    balNo=(balNo+add)*(1+rate);
+    balWd=(balWd+add-wd)*(1+rate);
+  }
+  const totalWd=wds.reduce((s,v)=>s+v,0);
+  const costAtEnd=rowsNo[60]-rowsWd[60];
+  wdMetrics.innerHTML=`
+    <div class="metric"><div class="ml">Balance yr 5 (no WD)</div><div class="mv green">${fmtK(rowsNo[60])}</div></div>
+    <div class="metric"><div class="ml">Balance yr 5 (with WD)</div><div class="mv ${costAtEnd>0?'amber':'green'}">${fmtK(rowsWd[60])}</div></div>
+    <div class="metric"><div class="ml">Total withdrawn</div><div class="mv blue">${fmtK(totalWd)}</div></div>
+    <div class="metric"><div class="ml">Compounding cost</div><div class="mv ${costAtEnd>0?'red':'green'}">${fmtK(costAtEnd)}</div></div>`;
+
+  if(wdChart) wdChart.destroy();
+  const labels=Array.from({length:61},(_,i)=>i);
+  const wdCanvas = document.getElementById('wdChart');
+  if(wdCanvas) {
+      wdChart=new Chart(wdCanvas,{type:'line',data:{labels,datasets:[{label:'No withdrawal',data:rowsNo,borderColor:'#1D9E75',backgroundColor:'rgba(29,158,117,.06)',fill:true,tension:0.3,pointRadius:0,borderWidth:2},{label:'With withdrawals',data:rowsWd,borderColor:'#D85A30',backgroundColor:'rgba(216,90,48,.06)',fill:true,tension:0.3,pointRadius:0,borderWidth:2,borderDash:[5,3]}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{maxTicksLimit:12},grid:{color:'rgba(128,128,128,.1)'}},y:{ticks:{callback:v=>fmtK(v)},grid:{color:'rgba(128,128,128,.1)'}}}}});
+  }
+
+  const tbody=document.getElementById('wd-tbody');
+  if(tbody){
+    tbody.innerHTML='';
+    for(let m=0;m<=60;m+=3){
+      const tr=document.createElement('tr');
+      const cost=rowsNo[m]-rowsWd[m];
+      tr.innerHTML=`<td>${m}</td><td>${fmtN(rowsNo[m])}</td><td>${wds[m]>0?fmtN(wds[m]):'—'}</td><td>${fmtN(rowsWd[m])}</td><td style="color:${cost>1000?'#A32D2D':'#1D9E75'}">${cost>0?fmtN(cost):'—'}</td>`;
+      tbody.appendChild(tr);
+    }
+  }
+}
+
+function updateDashboard(bals,balsC,months,pfTotal,rate) {
+  const dashMetrics = document.getElementById('dash-metrics');
+  if(!dashMetrics) return;
+
+  dashMetrics.innerHTML=`
+    <div class="metric"><div class="ml">Personal yr 5</div><div class="mv green">${fmtK(bals[60])}</div></div>
+    <div class="metric"><div class="ml">Combined yr 5</div><div class="mv green">${fmtK(balsC[60])}</div></div>
+    <div class="metric"><div class="ml">Total monthly payouts</div><div class="mv blue">${fmtN(pfTotal)}</div></div>
+    <div class="metric"><div class="ml">Prop firms active</div><div class="mv">${propFirms.length}</div></div>`;
+
+  if(dashChart) dashChart.destroy();
+  const dashCanvas = document.getElementById('dashChart');
+  if(dashCanvas) {
+      dashChart=new Chart(dashCanvas,{type:'line',data:{labels:months,datasets:[{label:'Personal',data:bals,borderColor:'#1D9E75',backgroundColor:'rgba(29,158,117,.07)',fill:true,tension:0.3,pointRadius:0,borderWidth:2},{label:'Combined',data:balsC,borderColor:'#378ADD',backgroundColor:'rgba(55,138,221,.06)',fill:true,tension:0.3,pointRadius:0,borderWidth:2,borderDash:[5,3]}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{maxTicksLimit:12},grid:{color:'rgba(128,128,128,.1)'}},y:{ticks:{callback:v=>fmtK(v)},grid:{color:'rgba(128,128,128,.1)'}}}}});
+  }
+
+  const ps=document.getElementById('dash-prop-summary');
+  if(ps){
+    ps.innerHTML=`<div style="font-size:14px;font-weight:500;margin-bottom:10px;color:var(--color-text-main)">Prop firm summary</div>`+
+    (propFirms.length===0?'<div style="font-size:13px;color:var(--color-text-muted)">No prop firms added yet. Go to the Prop firms tab to add yours.</div>':
+    propFirms.map((f,i)=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:0.5px solid var(--color-border-main)">
+      <span style="font-size:13px;color:${pfColors[i%pfColors.length]};font-weight:500">${f.name}</span>
+      <span style="font-size:13px;color:var(--color-text-muted)">${fmtN(f.size*f.accounts)} × ${f.rate}% × ${f.split}% split</span>
+      <span style="font-size:13px;font-weight:500;color:#1D9E75">${fmtN(f.size*f.accounts*(f.rate/100)*(f.split/100))}/mo</span>
+    </div>`).join(''));
+  }
+}
+
+function exportExcel() {
+  try {
+    const wb=XLSX.utils.book_new();
+    let start = parseFloat(localStorage.getItem('ceo_planner_start')) || 5000;
+    let add = parseFloat(localStorage.getItem('ceo_planner_add')) || 200;
+    let rate = (parseFloat(localStorage.getItem('ceo_planner_rate')) || 3)/100;
+    
+    const dashRows=[['CEO Method — Six Figure Planner'],['Generated:',new Date().toLocaleDateString()],['']];
+    dashRows.push(['Personal Account Growth Projection']);
+    dashRows.push(['Month','Balance ($)','Monthly Profit ($)']);
+    
+    let bal=start;
+    for(let m=0;m<=60;m++){
+      dashRows.push([m,Math.round(bal),Math.round(bal*rate)]);
+      bal=(bal+add)*(1+rate);
+    }
+    
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(dashRows),'Dashboard Summary');
+    XLSX.writeFile(wb,'CEO_Method_Six_Figure_Planner.xlsx');
+    alert('Plan exported successfully.');
+  } catch(e) {
+    alert('Export failed: '+e.message);
+  }
+}
+
+// On Page Load
+document.addEventListener('DOMContentLoaded', () => {
+    buildFinRows();
+    renderPropFirms();
+    
+    // Set Personal Inputs from localStorage if they exist
+    if(document.getElementById('p-start')) {
+        document.getElementById('p-start').value = localStorage.getItem('ceo_planner_start') || 5000;
+        document.getElementById('p-add').value = localStorage.getItem('ceo_planner_add') || 200;
+        document.getElementById('p-rate').value = localStorage.getItem('ceo_planner_rate') || 3;
+        document.getElementById('p-target').value = localStorage.getItem('ceo_planner_target') || 5000;
+    }
+    
+    calcAll();
+});
+</script>
+{% endblock %}

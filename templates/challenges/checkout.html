@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+
+{% block title %}Checkout - {{ tier.name }}{% endblock %}
+
+{% block content %}
+<div style="display: flex; flex-wrap: wrap; gap: 3rem; align-items: flex-start; max-width: 1200px; margin: 0 auto;">
+    
+    <!-- Left Build Panel -->
+    <div style="flex: 1; min-width: 400px;">
+        <h1 style="font-size: 2.5rem; margin-bottom: 2rem; color: #fff; font-family: 'Inter', sans-serif;">GET FUNDED<br><span style="font-size: 1.2rem; color: var(--color-gold-main);">Configure Your Account</span></h1>
+        
+        <!-- Platform Selection -->
+        <h3 style="margin-bottom: 1rem; color: #fff; font-style: italic;">SELECT - PLATFORM</h3>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 3rem;">
+            <div style="padding: 1.2rem; text-align: center; background: rgba(212,175,55,0.1); border: 1px solid var(--color-gold-main); border-radius: var(--radius-md); color: var(--color-gold-main); font-weight: bold; cursor: pointer;">
+                MT5 (MetaTrader 5)
+            </div>
+            <div style="padding: 1.2rem; text-align: center; background: var(--color-bg-input); border: 1px solid rgba(255,255,255,0.1); border-radius: var(--radius-md); color: var(--color-text-muted); opacity: 0.5;">
+                DXtrade (Coming Soon)
+            </div>
+        </div>
+
+        {% if tier.allows_pay_later %}
+        <!-- Add-ons Selection -->
+        <h3 style="margin-bottom: 1rem; color: #fff; font-style: italic;">SELECT - ADD-ONS</h3>
+        <div style="background: rgba(20,20,20,0.5); border: 1px solid rgba(255,255,255,0.05); padding: 1.5rem; border-radius: var(--radius-md); margin-bottom: 3rem;">
+            <label style="display: flex; align-items: center; justify-content: space-between; cursor: pointer;">
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <input type="checkbox" id="payLaterToggle" style="width: 20px; height: 20px; accent-color: var(--color-gold-main);">
+                    <span style="color: #fff; font-weight: 600;">PAY LATER PROGRAM (ZERO UPFRONT)</span>
+                </div>
+                <span style="color: var(--color-gold-main); font-weight: bold;">+ 2x FEE LATER</span>
+            </label>
+        </div>
+        {% endif %}
+
+        <!-- Billing Details -->
+        <h3 style="margin-bottom: 1rem; color: #fff; font-style: italic;">BILLING DETAILS</h3>
+        <form>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                <input type="text" placeholder="First Name" class="form-control" style="width: 100%; border: 1px solid rgba(255,255,255,0.1);" value="{{ request.user.first_name }}">
+                <input type="text" placeholder="Last Name" class="form-control" style="width: 100%; border: 1px solid rgba(255,255,255,0.1);" value="{{ request.user.last_name }}">
+            </div>
+            <input type="email" placeholder="Email Address" class="form-control" style="width: 100%; margin-bottom: 1rem; border: 1px solid rgba(255,255,255,0.1);" value="{{ request.user.email }}">
+            <input type="text" placeholder="Phone Number" class="form-control" style="width: 100%; margin-bottom: 2rem; border: 1px solid rgba(255,255,255,0.1);">
+        </form>
+    </div>
+
+    <!-- Right Summary Panel -->
+    <div class="card" style="width: 400px; padding: 2rem; border: 1px solid var(--color-gold-main); background: var(--color-bg-card);">
+        <h2 style="font-size: 1.5rem; margin-bottom: 1.5rem; color: #fff; border-bottom: 1px dashed rgba(255,255,255,0.1); padding-bottom: 1rem;">YOUR ORDER</h2>
+        
+        <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+            <span style="color: var(--color-text-muted);">Account Size:</span>
+            <span style="color: #fff; font-weight: bold;">${{ tier.account_size|floatformat:"0" }}</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+            <span style="color: var(--color-text-muted);">Challenge Type:</span>
+            <span style="color: #fff; font-weight: bold;">{{ tier.challenge_type }}</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+            <span style="color: var(--color-text-muted);">Platform:</span>
+            <span style="color: #fff; font-weight: bold;">MT5</span>
+        </div>
+        
+        <!-- Dynamic Pay Later Graphic -->
+        <div id="payLaterAlert" style="display: none; background: rgba(29, 158, 117, 0.1); border: 1px solid rgba(29, 158, 117, 0.3); border-radius: var(--radius-sm); padding: 1rem; margin: 1.5rem 0;">
+            <h4 style="color: #1D9E75; margin-bottom: 0.5rem; font-size: 0.9rem;">Pay Later Activated</h4>
+            <p style="font-size: 0.75rem; color: var(--color-text-muted); margin: 0; line-height: 1.4;">Zero upfront payment. Free withdrawals at a 50% profit split limit. A deferred fee of <strong style="color: #fff;">$<span id="deferredFee">{{ tier.price|floatformat:"2" }}</span></strong> will be deducted from your first split.</p>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 2rem; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 1.5rem;">
+            <span style="color: #fff; font-size: 1.2rem;">TOTAL DUE</span>
+            <span id="totalDueText" style="color: var(--color-gold-main); font-size: 2rem; font-weight: bold;">${{ tier.price }}</span>
+        </div>
+
+        <form method="POST" action="{% url 'mock_payment_process' tier.id %}" style="width: 100%; margin-top: 2rem;">
+            {% csrf_token %}
+            <button type="submit" id="checkoutBtn" class="btn btn-primary" style="width: 100%; padding: 1.2rem; font-size: 1.1rem; box-shadow: 0 4px 15px rgba(212,175,55,0.2);">
+                Proceed to Payment
+            </button>
+        </form>
+        <p style="text-align: center; font-size: 0.75rem; color: var(--color-text-muted); margin-top: 1rem;">By completing this purchase, you agree to our Terms & Conditions.</p>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const toggle = document.getElementById('payLaterToggle');
+        const alertBox = document.getElementById('payLaterAlert');
+        const totalDue = document.getElementById('totalDueText');
+        const btn = document.getElementById('checkoutBtn');
+        const deferredFeeSpan = document.getElementById('deferredFee');
+        
+        const basePrice = {{ tier.price }};
+        const doublePrice = basePrice * 2;
+        
+        if (deferredFeeSpan) {
+            deferredFeeSpan.innerText = doublePrice.toFixed(2);
+        }
+
+        if (toggle) {
+            toggle.addEventListener('change', function() {
+                if (this.checked) {
+                    alertBox.style.display = 'block';
+                    totalDue.innerText = '$0.00';
+                    btn.innerText = 'Start Challenge Free';
+                } else {
+                    alertBox.style.display = 'none';
+                    totalDue.innerText = '$' + basePrice.toFixed(2);
+                    btn.innerText = 'Proceed to Payment';
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

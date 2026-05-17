@@ -1,0 +1,42 @@
+{% extends 'tools/planner_base.html' %}
+
+{% block planner_content %}
+<!-- WITHDRAWAL PLANNER -->
+<div class="stitle">Withdrawal planner</div>
+<div class="ssub">Plan when and how much to withdraw without destroying your compounding curve.</div>
+<div class="warn-box">Warning: early withdrawals significantly slow your journey to six figures. Use this planner to see the real cost of each withdrawal before you make it.</div>
+
+<div class="card-planner">
+    <div style="font-size:13px;font-weight:500;margin-bottom:12px;color:var(--color-text-main)">Withdrawal strategy</div>
+    <div class="wd-mode-grid">
+        <div class="wd-mode selected" id="wm-none" onclick="setWdMode('none')"><div class="wd-mode-title">No withdrawal</div><div class="wd-mode-desc">Full compounding. Fastest route to six figures. Recommended for years 0–3.</div></div>
+        <div class="wd-mode" id="wm-fixed" onclick="setWdMode('fixed')"><div class="wd-mode-title">Fixed monthly</div><div class="wd-mode-desc">Withdraw a fixed amount every month after a set start month.</div></div>
+        <div class="wd-mode" id="wm-percent" onclick="setWdMode('percent')"><div class="wd-mode-title">Percentage of profit</div><div class="wd-mode-desc">Withdraw a % of monthly profit. Balance still grows but slower.</div></div>
+        <div class="wd-mode" id="wm-target" onclick="setWdMode('target')"><div class="wd-mode-title">Income replacement</div><div class="wd-mode-desc">Withdraw only what you need to cover living expenses. Save the rest.</div></div>
+    </div>
+    <div id="wd-inputs" style="margin-top:4px"></div>
+</div>
+
+<div class="mg" id="wd-metrics"></div>
+
+<div class="card-planner">
+    <div style="font-size:13px;font-weight:500;margin-bottom:8px;color:var(--color-text-main)">Withdrawal impact — with vs without</div>
+    <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:10px;font-size:12px;color:var(--color-text-muted)">
+        <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:#1D9E75"></span>No withdrawal</span>
+        <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:#D85A30"></span>With withdrawals</span>
+    </div>
+    <div style="position:relative;width:100%;height:260px"><canvas id="wdChart" role="img" aria-label="Line chart showing account balance with and without withdrawals over 60 months.">Withdrawal impact on account growth.</canvas></div>
+</div>
+
+<div class="card-planner">
+    <div style="font-size:13px;font-weight:500;margin-bottom:10px;color:var(--color-text-main)">Withdrawal schedule</div>
+    <div class="tw">
+        <table>
+            <thead>
+                <tr><th>Month</th><th>Balance (no WD)</th><th>Withdrawal ($)</th><th>Balance (with WD)</th><th>Cost of WD ($)</th></tr>
+            </thead>
+            <tbody id="wd-tbody"></tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

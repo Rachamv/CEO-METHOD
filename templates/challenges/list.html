@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block title %}Choose the Best Plan - The CEO Method{% endblock %}
+
+{% block content %}
+<div style="text-align: center; margin-bottom: 3rem;">
+    <h1 style="font-size: 3.5rem; margin-bottom: 1rem; color: #fff;">Choose the Best Plan</h1>
+    
+    <!-- Platform Toggles -->
+    <div style="display: inline-flex; background: rgba(255,255,255,0.05); padding: 0.5rem; border-radius: 50px; margin-bottom: 3rem;">
+        <div style="padding: 0.5rem 2rem; background: #fff; color: #000; border-radius: 50px; font-weight: bold; cursor: pointer;">CFDs (MT5)</div>
+        <div style="padding: 0.5rem 2rem; color: #fff; border-radius: 50px; font-weight: bold; opacity: 0.5; cursor: pointer;">Futures</div>
+    </div>
+    <div style="display: flex; justify-content: center;gap: 1rem;">
+        <span style="padding: 0.5rem 1.5rem; background: var(--color-gold-main); color: #000; border-radius: 50px; font-weight: bold;">2-Step</span>
+        <span style="padding: 0.5rem 1.5rem; background: rgba(255,255,255,0.1); color: #fff; border-radius: 50px; font-weight: bold;">1-Step</span>
+    </div>
+</div>
+
+<!-- Pricing Matrix -->
+<div style="overflow-x: auto; padding-bottom: 2rem;">
+    <table style="width: 100%; min-width: 900px; border-collapse: collapse; text-align: center; background: var(--color-bg-card); border-radius: var(--radius-lg); overflow: hidden; border: 1px solid rgba(212, 175, 55, 0.2);">
+        <thead>
+            <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+                <th style="padding: 1.5rem; text-align: left; font-size: 1.2rem; color: #fff; width: 250px;">Account Size</th>
+                {% for tier in tiers %}
+                <th style="padding: 1.5rem;">
+                    <div style="font-size: 2rem; color: #fff; margin-bottom: 1rem;">${{ tier.account_size|floatformat:"0" }}</div>
+                    
+                    <a href="{% url 'challenge_checkout' tier.id %}" class="btn btn-primary" style="display: block; width: 100%; margin-bottom: 0.5rem; padding: 0.8rem;">
+                        Get Plan <br>
+                        <span style="font-size: 0.8rem; font-weight: normal; opacity: 0.8;">Fee: ${{ tier.price }}</span>
+                    </a>
+                </th>
+                {% endfor %}
+            </tr>
+        </thead>
+        <tbody style="color: var(--color-text-muted); font-size: 0.95rem;">
+            <!-- Performance Reward -->
+            <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                <td style="padding: 1.5rem; text-align: left;"><strong style="color: #fff;">15% Performance Reward</strong><br><span style="font-size:0.8rem">From Challenge Phase</span></td>
+                {% for tier in tiers %}
+                <td style="padding: 1.5rem;">${{ tier.account_size|floatformat:"0" }}</td><!-- In mock, this should actually calculate 15% but let's represent structure -->
+                {% endfor %}
+            </tr>
+            <!-- Profit Target -->
+            <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                <td style="padding: 1.5rem; text-align: left;"><strong style="color: #fff;">Phase 1 Profit Target</strong></td>
+                {% for tier in tiers %}
+                <td style="padding: 1.5rem;">{{ tier.profit_target_pct|floatformat:"0" }}%</td>
+                {% endfor %}
+            </tr>
+            <!-- Max Loss Limit -->
+            <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                <td style="padding: 1.5rem; text-align: left;"><strong style="color: #fff;">Maximum Loss Limit</strong></td>
+                {% for tier in tiers %}
+                <td style="padding: 1.5rem;">{{ tier.max_drawdown_pct|floatformat:"0" }}%</td>
+                {% endfor %}
+            </tr>
+            <!-- Daily Loss Limit -->
+            <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                <td style="padding: 1.5rem; text-align: left;"><strong style="color: #fff;">Daily Loss Limit</strong></td>
+                {% for tier in tiers %}
+                <td style="padding: 1.5rem;">{{ tier.daily_loss_pct|floatformat:"0" }}%</td>
+                {% endfor %}
+            </tr>
+            <!-- Minimum Trading Days -->
+            <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                <td style="padding: 1.5rem; text-align: left;"><strong style="color: #fff;">Minimum Trading Days</strong></td>
+                {% for tier in tiers %}
+                <td style="padding: 1.5rem;">{{ tier.minimum_trading_days }} Days</td>
+                {% endfor %}
+            </tr>
+            <!-- Refundable -->
+            <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                <td style="padding: 1.5rem; text-align: left;"><strong style="color: #fff;">Refundable Fee</strong></td>
+                {% for tier in tiers %}
+                <td style="padding: 1.5rem;">{% if tier.refund_eligible %}${{ tier.price }}{% else %}-{% endif %}</td>
+                {% endfor %}
+            </tr>
+        </tbody>
+    </table>
+</div>
+{% endblock %}

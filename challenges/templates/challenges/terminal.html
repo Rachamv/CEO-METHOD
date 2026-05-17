@@ -1,0 +1,414 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Trading Terminal | The CEO Method{% endblock %}
+
+{% block extra_head %}
+<style>
+    /* Styling to make the terminal look like a real platform */
+    .trading-view-container {
+        height: 70vh; /* Adjust height based on viewport */
+        min-height: 500px;
+        background: #131722;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 8px;
+        overflow: hidden;
+    }
+    
+    .order-panel {
+        height: 70vh;
+        min-height: 500px;
+        overflow-y: auto;
+        background: #1e222d;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 8px;
+        padding: 20px;
+    }
+    
+    .metrics-bar {
+        background: #1e222d;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 8px;
+        padding: 15px 25px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+    
+    .metric-item {
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .metric-label {
+        font-size: 0.75rem;
+        color: #787b86;
+        text-transform: uppercase;
+        font-weight: 600;
+        margin-bottom: 4px;
+    }
+    
+    .metric-value {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #d1d4dc;
+    }
+    
+    .btn-buy { background-color: #2962ff; color: white; border: none; }
+    .btn-buy:hover, .btn-buy:focus { background-color: #1e53e5; color: white; }
+    
+    .btn-sell { background-color: #f23645; color: white; border: none; }
+    .btn-sell:hover, .btn-sell:focus { background-color: #d92d3b; color: white; }
+    
+    .form-control-dark {
+        background-color: #2a2e39;
+        border: 1px solid #363c4e;
+        color: #d1d4dc;
+    }
+    .form-control-dark:focus {
+        background-color: #2a2e39;
+        border-color: #2962ff;
+        color: #d1d4dc;
+        box-shadow: none;
+    }
+    
+    /* Scrollbar styling for the dark theme */
+    .order-panel::-webkit-scrollbar { width: 6px; }
+    .order-panel::-webkit-scrollbar-track { background: #1e222d; }
+    .order-panel::-webkit-scrollbar-thumb { background: #363c4e; border-radius: 3px; }
+    .order-panel::-webkit-scrollbar-thumb:hover { background: #50566b; }
+    
+    /* Dynamic UI Text Colors */
+    .color-danger { color: #f23645 !important; }
+    .color-success { color: #22ab94 !important; }
+    .color-neutral { color: #d1d4dc !important; }
+    .color-buy { color: #2962ff !important; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="fade-in pb-4">
+    <!-- Top Metrics Bar -->
+    <div class="metrics-bar mb-3 mt-2">
+        <div class="metric-item">
+            <span class="metric-label">Account</span>
+            <span class="metric-value" style="color: var(--color-gold-main);">{{ account.tier.name }} <span id="status_badge" class="badge badge-info ml-2">{{ account.status }}</span></span>
+        </div>
+        <div class="metric-item">
+            <span class="metric-label">Equity</span>
+            <span id="equity_display" class="metric-value">${{ account.current_balance|floatformat:"2" }}</span>
+        </div>
+        <div class="metric-item">
+            <span class="metric-label">Target</span>
+            <span class="metric-value" style="color: #22ab94;">${{ account.target_balance|floatformat:"2" }}</span>
+        </div>
+        <div class="metric-item">
+            <span class="metric-label">Daily Limit</span>
+            <span class="metric-value">${{ account.daily_breach_limit|floatformat:"2" }}</span>
+        </div>
+        <div class="metric-item">
+            <span class="metric-label">Max Drawdown</span>
+            <span class="metric-value" style="color: #f23645;">${{ account.hard_breach_limit|floatformat:"2" }}</span>
+        </div>
+    </div>
+
+    <div class="row m-0" style="gap: 15px; flex-wrap: nowrap; overflow-x: auto;">
+        
+        <!-- Center Chart Area -->
+        <div class="trading-view-container" style="flex: 1; min-width: 600px;">
+            <!-- TradingView Widget BEGIN -->
+            <div class="tradingview-widget-container" style="height:100%;width:100%">
+                <div id="tradingview_chart" style="height:calc(100% - 10px);width:100%"></div>
+                <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
+                <script type="text/javascript">
+                // Strip slashes for TV compatibility, e.g., EUR/USD -> EURUSD
+                const tvSymbol = "{{ symbol }}".replace('/', '');
+                
+                new TradingView.widget({
+                    "autosize": true,
+                    "symbol": tvSymbol,
+                    "interval": "15",
+                    "timezone": "Etc/UTC",
+                    "theme": "dark",
+                    "style": "1",
+                    "locale": "en",
+                    "enable_publishing": false,
+                    "backgroundColor": "#131722",
+                    "gridColor": "rgba(255, 255, 255, 0.06)",
+                    "hide_top_toolbar": false,
+                    "hide_legend": false,
+                    "save_image": false,
+                    "container_id": "tradingview_chart",
+                    "studies": [
+                        "RSI@tv-basicstudies",      // Default 14-period RSI
+                        "MASimple@tv-basicstudies"  // Default Simple Moving Average
+                    ]
+                });
+                </script>
+            </div>
+            <!-- TradingView Widget END -->
+        </div>
+
+        <!-- Right Side Order Panel -->
+        <div class="order-panel" style="width: 320px; flex-shrink: 0;">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 style="color: #d1d4dc; margin: 0; font-weight: bold;">Order Panel</h5>
+                <form method="GET" class="d-inline-flex m-0">
+                    <select name="symbol" class="form-control form-control-sm form-control-dark mr-2" style="width: 120px;" onchange="this.form.submit()">
+                        <optgroup label="Forex Majors">
+                            <option value="EUR/USD" {% if symbol == 'EUR/USD' %}selected{% endif %}>EUR/USD</option>
+                            <option value="GBP/USD" {% if symbol == 'GBP/USD' %}selected{% endif %}>GBP/USD</option>
+                            <option value="USD/JPY" {% if symbol == 'USD/JPY' %}selected{% endif %}>USD/JPY</option>
+                            <option value="AUD/USD" {% if symbol == 'AUD/USD' %}selected{% endif %}>AUD/USD</option>
+                            <option value="USD/CAD" {% if symbol == 'USD/CAD' %}selected{% endif %}>USD/CAD</option>
+                            <option value="USD/CHF" {% if symbol == 'USD/CHF' %}selected{% endif %}>USD/CHF</option>
+                            <option value="NZD/USD" {% if symbol == 'NZD/USD' %}selected{% endif %}>NZD/USD</option>
+                        </optgroup>
+                        <optgroup label="Metals & Energy">
+                            <option value="XAU/USD" {% if symbol == 'XAU/USD' %}selected{% endif %}>Gold (XAU/USD)</option>
+                            <option value="XAG/USD" {% if symbol == 'XAG/USD' %}selected{% endif %}>Silver (XAG/USD)</option>
+                        </optgroup>
+                        <optgroup label="Cryptocurrencies">
+                            <option value="BTC/USD" {% if symbol == 'BTC/USD' %}selected{% endif %}>Bitcoin (BTC/USD)</option>
+                            <option value="ETH/USD" {% if symbol == 'ETH/USD' %}selected{% endif %}>Ethereum (ETH/USD)</option>
+                            <option value="SOL/USD" {% if symbol == 'SOL/USD' %}selected{% endif %}>Solana (SOL/USD)</option>
+                        </optgroup>
+                    </select>
+                    <noscript><button type="submit" class="btn btn-sm btn-outline-secondary" style="border-color: #363c4e; color: #a3a6af;"><i class="fas fa-search"></i></button></noscript>
+                </form>
+            </div>
+            <hr style="border-color: #363c4e; margin: 10px 0 20px 0;">
+
+            <div class="text-center mb-4">
+                <span style="color: #787b86; font-size: 0.8rem; text-transform: uppercase;">Live Exec Price</span>
+                {% if td_error %}
+                    <h5 class="text-danger mt-1">{{ td_error }}</h5>
+                {% else %}
+                    <h2 id="live_price_display" style="color: #d1d4dc; margin-bottom: 0; font-family: 'Courier New', Courier, monospace; font-weight: bold;">{{ live_price.price }}</h2>
+                    <small style="color: #434651;">TwelveData Stream</small>
+                {% endif %}
+            </div>
+
+            <!-- BUY/SELL BUTTONS -->
+            <form method="POST" action="{% url 'execute_trade' account.id %}">
+                {% csrf_token %}
+                <input type="hidden" name="symbol" value="{{ symbol }}">
+                <input type="hidden" name="price" value="{{ live_price.price }}">
+                
+                <div class="form-group mb-4">
+                    <label style="color: #787b86; font-size: 0.85rem;">Volume (Lots)</label>
+                    <div class="input-group">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text" style="background: #363c4e; border: none; color: #a3a6af;"><i class="fas fa-coins"></i></span>
+                        </div>
+                        <input type="number" step="0.01" name="lot_size" value="1.00" class="form-control form-control-dark" style="border-left: none;">
+                    </div>
+                </div>
+
+                <div class="row m-0 mb-4" style="gap: 10px;">
+                    <div class="col p-0">
+                        <label style="color: #787b86; font-size: 0.85rem;">Stop Loss</label>
+                        <input type="number" step="0.00001" name="stop_loss" placeholder="Optional" class="form-control form-control-sm form-control-dark">
+                    </div>
+                    <div class="col p-0">
+                        <label style="color: #787b86; font-size: 0.85rem;">Take Profit</label>
+                        <input type="number" step="0.00001" name="take_profit" placeholder="Optional" class="form-control form-control-sm form-control-dark">
+                    </div>
+                </div>
+
+                <div class="row m-0 mb-4" style="gap: 10px;">
+                    <button type="submit" name="action" value="SELL" class="btn btn-sell flex-fill fw-bold py-2" {% if not live_price or account.status == 'Passed' or account.status == 'Failed' %}disabled{% endif %}>
+                        SELL<br><span style="font-size: 0.75rem; opacity: 0.8;">Market</span>
+                    </button>
+                    <button type="submit" name="action" value="BUY" class="btn btn-buy flex-fill fw-bold py-2" {% if not live_price or account.status == 'Passed' or account.status == 'Failed' %}disabled{% endif %}>
+                        BUY<br><span style="font-size: 0.75rem; opacity: 0.8;">Market</span>
+                    </button>
+                </div>
+            </form>
+            
+            <hr style="border-color: #363c4e; margin: 20px 0;">
+            
+            <!-- Technical Indicators via Alpha Vantage -->
+            <h6 style="color: #787b86; margin-bottom: 15px; text-transform: uppercase; font-size: 0.8rem;">Technical Summary</h6>
+            {% if av_error %}
+                <div class="alert alert-dark" style="background: rgba(255,255,255,0.05); color: #f23645; border: none; padding: 10px; font-size: 0.85rem;">
+                    <i class="fas fa-exclamation-triangle"></i> {{ av_error }}
+                </div>
+            {% else %}
+                <div class="d-flex justify-content-between mb-2 pb-2" style="border-bottom: 1px dashed #363c4e; font-size: 0.9rem;">
+                    <span style="color: #a3a6af;">14 RSI (15m)</span>
+                    <strong class="{% if rsi|add:0 > 70 %}color-danger{% elif rsi|add:0 < 30 %}color-success{% else %}color-neutral{% endif %}">{{ rsi|default:"N/A" }}</strong>
+                </div>
+                <div class="d-flex justify-content-between mb-3" style="font-size: 0.9rem;">
+                    <span style="color: #a3a6af;">20 SMA (15m)</span>
+                    <strong style="color: #d1d4dc;">{{ sma|default:"N/A" }}</strong>
+                </div>
+            {% endif %}
+            
+        </div>
+    </div>
+    
+    <!-- Positions Table -->
+    <div class="card premium-panel mt-3 p-0 pb-2" style="background: #1e222d; border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 8px; overflow: hidden;">
+        <div style="background: #2a2e39; padding: 15px 20px; border-bottom: 1px solid rgba(255,255,255,0.05);">
+            <h6 style="color: #d1d4dc; margin: 0; font-weight: bold;"><i class="fas fa-briefcase"></i> Positions & History</h6>
+        </div>
+        <div class="table-responsive" style="padding: 0 10px;">
+            <table class="table table-borderless table-hover mb-0" style="color: #a3a6af; font-size: 0.9rem;">
+                <thead>
+                    <tr style="border-bottom: 1px solid #363c4e; color: #787b86;">
+                        <th style="font-weight: 500;">Symbol</th>
+                        <th style="font-weight: 500;">Side</th>
+                        <th style="font-weight: 500;">Price</th>
+                        <th style="font-weight: 500;">SL</th>
+                        <th style="font-weight: 500;">TP</th>
+                        <th style="font-weight: 500;">Amount</th>
+                        <th style="font-weight: 500;">P&amp;L</th>
+                        <th style="font-weight: 500;">Time</th>
+                        <th style="font-weight: 500;" class="text-right">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="active_trades_body">
+                    {% for trade in active_trades %}
+                    <tr style="border-bottom: 1px solid rgba(255,255,255,0.02);">
+                        <td style="color: #d1d4dc; font-weight: bold;">{{ trade.symbol }}</td>
+                        <td>
+                            <span class="{% if trade.trade_type == 'BUY' %}color-buy{% else %}color-danger{% endif %}" style="font-weight: bold;">
+                                {{ trade.trade_type }}
+                            </span>
+                        </td>
+                        <td>{{ trade.entry_price|floatformat:5 }}</td>
+                        <td>{% if trade.stop_loss %}{{ trade.stop_loss|floatformat:5 }}{% else %}-{% endif %}</td>
+                        <td>{% if trade.take_profit %}{{ trade.take_profit|floatformat:5 }}{% else %}-{% endif %}</td>
+                        <td>{{ trade.lot_size }} Lots</td>
+                        <td class="fw-bold" style="color: {% if trade.current_pnl|default:0 >= 0 %}#22ab94{% else %}#f23645{% endif %};">
+                            {% if trade.current_pnl|default:0 > 0 %}+{% endif %}${{ trade.current_pnl|default:"0.00"|floatformat:2 }}
+                        </td>
+                        <td>{{ trade.opened_at|date:"H:i:s" }}</td>
+                        <td class="text-right">
+                            <form method="POST" action="{% url 'execute_trade' account.id %}" class="m-0">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="CLOSE">
+                                <input type="hidden" name="trade_id" value="{{ trade.id }}">
+                                <input type="hidden" name="close_price" value="{{ live_price.price }}">
+                                <button type="submit" class="btn btn-sm" style="background: transparent; border: 1px solid #787b86; color: #d1d4dc;" {% if not live_price or account.status == 'Passed' or account.status == 'Failed' %}disabled{% endif %}>
+                                    <i class="fas fa-times"></i> Close
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="9" class="text-center py-4 text-muted">No open positions.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tbody id="trade_history_body">
+                    {% if trade_history %}
+                    <tr><td colspan="9" style="padding-top: 20px; padding-bottom: 5px; color: #787b86; text-transform: uppercase; font-size: 0.8rem; border-top: 1px dashed #363c4e;">History</td></tr>
+                    {% for trade in trade_history %}
+                    <tr style="opacity: 0.7;">
+                        <td>{{ trade.symbol }}</td>
+                        <td>{{ trade.trade_type }}</td>
+                        <td>Out: {{ trade.exit_price }}</td>
+                        <td colspan="2"></td>
+                        <td>{{ trade.lot_size }} Lots</td>
+                        <td class="font-weight-bold {% if trade.profit_loss > 0 %}color-success{% else %}color-danger{% endif %}">
+                            {% if trade.profit_loss > 0 %}+{% endif %}${{ trade.profit_loss }}
+                        </td>
+                        <td>{{ trade.closed_at|date:"H:i" }}</td>
+                        <td></td>
+                    </tr>
+                    {% endfor %}
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const accountId = "{{ account.id }}";
+    const symbol = "{{ symbol }}";
+    
+    function updateTerminal() {
+        fetch(`/challenges/terminal/${accountId}/updates/?symbol=${encodeURIComponent(symbol)}`)
+            .then(res => res.json())
+            .then(data => {
+                if (data.price) {
+                    const priceDisplay = document.getElementById('live_price_display');
+                    if (priceDisplay) priceDisplay.innerText = data.price;
+                    
+                    // Update hidden price input for forms
+                    document.querySelectorAll('input[name="price"]').forEach(el => el.value = data.price);
+                    document.querySelectorAll('input[name="close_price"]').forEach(el => el.value = data.price);
+                }
+                
+                const equityDisplay = document.getElementById('equity_display');
+                if (equityDisplay) equityDisplay.innerText = "$" + data.equity;
+                
+                const statusBadge = document.getElementById('status_badge');
+                if (statusBadge) statusBadge.innerText = data.status;
+                
+                // Update trades table
+                const tradesBody = document.getElementById('active_trades_body');
+                if (tradesBody) {
+                    if (data.active_trades.length === 0) {
+                        tradesBody.innerHTML = '<tr><td colspan="9" class="text-center py-4 text-muted">No open positions.</td></tr>';
+                    } else {
+                        tradesBody.innerHTML = '';
+                        data.active_trades.forEach(trade => {
+                            const isBuy = trade.trade_type === 'BUY';
+                            const sideClass = isBuy ? 'color-buy' : 'color-danger';
+                            // Note: We need a csrf token for the form, grabbing it from an existing form
+                            const csrfToken = document.querySelector('input[name="csrfmiddlewaretoken"]').value;
+                            
+                            const tr = document.createElement('tr');
+                            tr.style.borderBottom = '1px solid rgba(255,255,255,0.02)';
+                            tr.innerHTML = `
+                                <td style="color: #d1d4dc; font-weight: bold;">${trade.symbol}</td>
+                                <td>
+                                    <span class="${sideClass}" style="font-weight: bold;">
+                                        ${trade.trade_type}
+                                    </span>
+                                </td>
+                                <td>${trade.entry_price}</td>
+                                <td>${trade.sl ? trade.sl : '-'}</td>
+                                <td>${trade.tp ? trade.tp : '-'}</td>
+                                <td>${trade.lot_size} Lots</td>
+                                <td class="fw-bold ${trade.floating_pnl >= 0 ? 'color-success' : 'color-danger'}">
+                                    ${trade.floating_pnl > 0 ? '+' : ''}$${trade.floating_pnl}
+                                </td>
+                                <td>${trade.opened_at}</td>
+                                <td class="text-right">
+                                    <form method="POST" action="/challenges/execute/${accountId}/" class="m-0">
+                                        <input type="hidden" name="csrfmiddlewaretoken" value="${csrfToken}">
+                                        <input type="hidden" name="action" value="CLOSE">
+                                        <input type="hidden" name="trade_id" value="${trade.id}">
+                                        <input type="hidden" name="close_price" value="${data.price}">
+                                        <button type="submit" class="btn btn-sm" style="background: transparent; border: 1px solid #787b86; color: #d1d4dc;">
+                                            <i class="fas fa-times"></i> Close
+                                        </button>
+                                    </form>
+                                </td>
+                            `;
+                            tradesBody.appendChild(tr);
+                        });
+                    }
+                }
+                
+                // Disable buttons if failed or passed
+                if (data.status === 'Passed' || data.status === 'Failed') {
+                    document.querySelectorAll('.btn-buy, .btn-sell').forEach(btn => btn.disabled = true);
+                }
+            })
+            .catch(err => console.error("Error polling terminal updates:", err));
+    }
+
+    // Poll every 5 seconds
+    setInterval(updateTerminal, 5000);
+});
+</script>
+{% endblock %}

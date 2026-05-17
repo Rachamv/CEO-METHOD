@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% block title %}{{ lesson.title }} - Academy{% endblock %}
+
+{% block content %}
+<style>
+    .theater-container { display: flex; gap: 2rem; max-width: 1200px; margin: 0 auto; padding-top: 1rem; }
+    .theater-sidebar { width: 280px; flex-shrink: 0; }
+    .theater-content { flex: 1; min-width: 0; }
+    .lesson-item { display: block; padding: 10px; border-radius: var(--radius-md); text-decoration: none; margin-bottom: 5px; font-size: 0.95rem; color: var(--color-text-muted); transition: background 0.2s; }
+    .lesson-item:hover { background: var(--color-bg-input); color: #fff; }
+    .lesson-item.active { background: rgba(212, 175, 55, 0.1); border-left: 3px solid var(--color-gold-main); color: var(--color-gold-main); border-radius: 0 4px 4px 0; }
+    .lesson-item.completed { color: #1D9E75; }
+    .lesson-item.completed.active { color: #1D9E75; border-color: #1D9E75; background: rgba(29, 158, 117, 0.1); }
+    .video-wrapper { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; max-width: 100%; border-radius: var(--radius-lg); margin-bottom: 2rem; border: 1px solid var(--color-border-main); }
+    .video-wrapper iframe, .video-wrapper object, .video-wrapper embed { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+    .prose { line-height: 1.8; font-size: 1.05rem; color: #d4d4d4; }
+    .prose h1, .prose h2, .prose h3 { color: #fff; margin-top: 2rem; margin-bottom: 1rem; }
+    .prose ul, .prose ol { margin-bottom: 1.5rem; padding-left: 1.5rem; }
+    .prose li { margin-bottom: 0.5rem; }
+
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+        .theater-container { flex-direction: column; }
+        .theater-sidebar { width: 100%; }
+    }
+</style>
+
+<div class="theater-container">
+    <!-- Navigation Sidebar -->
+    <div class="theater-sidebar">
+        <a href="{% url 'course_detail' course.id %}" style="display: flex; align-items: center; gap: 8px; color: var(--color-text-muted); font-size: 0.9rem; margin-bottom: 1.5rem; text-decoration: none;">
+            <span>&larr;</span> Back to Overview
+        </a>
+        
+        <div class="card" style="padding: 1rem; position: sticky; top: 100px;">
+            <h4 style="font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; color: var(--color-text-muted); margin-bottom: 1rem;">Curriculum</h4>
+            {% for l in all_lessons %}
+                <a href="{% url 'lesson_detail' l.id %}" class="lesson-item {% if l.id == lesson.id %}active{% endif %} {% if l.id in completed_ids %}completed{% endif %}">
+                    {% if l.id in completed_ids %}✓{% else %}•{% endif %} {{ l.order }}. {{ l.title }}
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Main Lesson Content -->
+    <div class="theater-content">
+        <div class="card" style="padding: 2.5rem; border-top: 3px solid var(--color-gold-main);">
+            <div style="margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: flex-start;">
+                <div>
+                    <span style="font-size: 0.8rem; color: var(--color-gold-main); text-transform: uppercase; font-weight: 600; letter-spacing: 1px;">Module {{ lesson.order }}</span>
+                    <h1 style="font-size: 2.5rem; margin-bottom: 0.5rem; margin-top: 0.5rem; color: #fff;">{{ lesson.title }}</h1>
+                </div>
+                {% if user.is_superuser %}
+                <a href="{% url 'admin:academy_lesson_change' lesson.id %}" class="btn btn-outline" style="font-size: 0.8rem; padding: 0.5rem 1rem;">&#9998; Edit Module Content</a>
+                {% endif %}
+            </div>
+
+            {% if lesson.video_url %}
+            <div class="video-wrapper">
+                <iframe src="{{ lesson.video_url }}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+            {% endif %}
+
+            <div class="prose">
+                {{ lesson.content|safe|linebreaks }}
+            </div>
+
+            <!-- Interactivity & Completion -->
+            <hr style="border: 0; border-top: 1px solid var(--color-border-main); margin: 3rem 0 2rem 0;">
+            
+            <div style="background: rgba(29, 158, 117, 0.05); border: 1px solid rgba(29, 158, 117, 0.2); border-radius: var(--radius-lg); padding: 2rem; text-align: center;">
+                <h3 style="margin-bottom: 0.5rem; color: #fff;">Knowledge Check & Tracker</h3>
+                <p style="color: var(--color-text-muted); margin-bottom: 1.5rem;">Mark this module as fully digested to actively build your academy timeline.</p>
+                
+                <form method="POST" action="{% url 'toggle_lesson_completion' lesson.id %}">
+                    {% csrf_token %}
+                    {% if is_completed %}
+                        <button type="submit" class="btn" style="background: transparent; border: 1px solid #1D9E75; color: #1D9E75; padding: 0.8rem 2rem; width: 100%; max-width: 300px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;">
+                            <span>✓ Completed. Mark Incomplete</span>
+                        </button>
+                        {% if next_lesson %}
+                            <div style="margin-top: 1.5rem;">
+                                <a href="{% url 'lesson_detail' next_lesson.id %}" class="btn btn-primary">Proceed to Next Module &rarr;</a>
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <button type="submit" class="btn btn-primary" style="padding: 1rem 2rem; width: 100%; max-width: 400px; font-size: 1.1rem; box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);">
+                            Mark as Completed & Continue
+                        </button>
+                    {% endif %}
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

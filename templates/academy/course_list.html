@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Academy - The CEO Method{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 2rem;">
+    <div style="margin-bottom: 2rem; border-bottom: 1px solid var(--color-border-main); padding-bottom: 1rem;">
+        <h1 style="margin-bottom: 0.5rem;">The CEO Method Academy</h1>
+        <p style="color: var(--color-text-muted);">Master the internal logic of market liquidity and precision entries.</p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 2rem;">
+        {% for course in courses %}
+        <div class="card" style="display: flex; flex-direction: column;">
+            <div style="margin-bottom: 1rem;">
+                <span class="badge" style="background: rgba(212, 175, 55, 0.15); color: var(--color-gold-main); padding: 4px 10px; border-radius: 4px; font-size: 0.8rem; font-weight: 600;">PREMIUM CURRICULUM</span>
+            </div>
+            <h2 style="font-size: 1.5rem; margin-bottom: 0.5rem;">{{ course.title }}</h2>
+            <p style="color: var(--color-text-muted); font-size: 0.95rem; margin-bottom: 1.5rem; flex-grow: 1;">
+                {{ course.description }}
+            </p>
+            <a href="{% url 'course_detail' course.id %}" class="btn btn-primary" style="text-align: center;">Enter Course</a>
+        </div>
+        {% empty %}
+        <div style="grid-column: 1 / -1; text-align: center; padding: 4rem; color: var(--color-text-muted); background: var(--color-bg-card); border-radius: var(--radius-lg); border: 1px solid var(--color-border-main);">
+            <h3>No Courses Available Yet</h3>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

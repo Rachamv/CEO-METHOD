@@ -1,0 +1,32 @@
+{% extends 'tools/planner_base.html' %}
+
+{% block planner_content %}
+<!-- FINANCE -->
+<div class="stitle">Personal finance planner</div>
+<div class="ssub">Cut expenses to maximise your monthly capital addition.</div>
+
+<div class="card-planner">
+    <div style="display:grid;grid-template-columns:2fr 1.2fr 1.2fr 1fr 2fr;gap:8px;padding:0 0 8px;border-bottom:0.5px solid var(--color-border-main);margin-bottom:4px">
+        <span style="font-size:11px;color:var(--color-text-muted)">Category</span>
+        <span style="font-size:11px;color:var(--color-text-muted);text-align:right">Actual ($)</span>
+        <span style="font-size:11px;color:var(--color-text-muted);text-align:right">Target ($)</span>
+        <span style="font-size:11px;color:var(--color-text-muted);text-align:right">Diff</span>
+        <span style="font-size:11px;color:var(--color-text-muted)">How to cut it</span>
+    </div>
+    
+    <div id="fin-rows"></div>
+    
+    <div class="divider"></div>
+    
+    <div style="display:grid;grid-template-columns:2fr 1.2fr 1.2fr 1fr 2fr;gap:8px;font-weight:500">
+        <span style="font-size:13px;color:var(--color-text-main)">Total</span>
+        <span style="font-size:13px;color:var(--color-text-main);text-align:right" id="fin-at">$0</span>
+        <span style="font-size:13px;color:var(--color-text-main);text-align:right" id="fin-tt">$0</span>
+        <span style="font-size:13px;text-align:right" id="fin-dt">$0</span>
+        <span></span>
+    </div>
+</div>
+
+<div class="mg" id="fin-metrics"></div>
+
+{% endblock %}

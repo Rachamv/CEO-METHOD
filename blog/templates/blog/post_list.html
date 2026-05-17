@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block title %}Blog - The CEO Method{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2.5rem; border-bottom: 1px solid var(--color-border-main); padding-bottom: 1.5rem;">
+    <div>
+        <h1 style="font-size: 2.5rem; margin-bottom: 0.5rem; color: #fff;">Market Updates</h1>
+        <p style="color: var(--color-text-muted); font-size: 1.05rem;">The latest institutional order flow logic and trading setups.</p>
+    </div>
+    {% if user.is_superuser %}
+        <a href="{% url 'admin:blog_post_add' %}" class="btn btn-primary">+ New Post</a>
+    {% endif %}
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 2rem;">
+    {% for post in posts %}
+        <a href="{% url 'post_detail' post.pk %}" class="card" style="display: flex; flex-direction: column; text-decoration: none; padding: 2rem; border: 1px solid var(--color-border-main); transition: all 0.3s ease; position: relative; overflow: hidden; background: linear-gradient(145deg, var(--color-bg-card) 0%, rgba(20,24,33,0.8) 100%);">
+            
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <span style="font-size: 0.75rem; background: rgba(245, 198, 72, 0.15); color: var(--color-gold-main); padding: 0.35rem 0.8rem; border-radius: 40px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">{{ post.category }}</span>
+                <span style="font-size: 0.85rem; color: var(--color-text-muted); font-weight: 500;">{{ post.created_at|date:"M d, Y" }}</span>
+            </div>
+            
+            <h3 style="margin-bottom: 1rem; font-size: 1.4rem; color: #fff; line-height: 1.4; transition: color 0.2s;">
+                {{ post.title }}
+            </h3>
+            
+            <p style="color: var(--color-text-muted); font-size: 0.95rem; margin-bottom: 2rem; flex-grow: 1; line-height: 1.6;">
+                {{ post.content|striptags|truncatewords:22 }}
+            </p>
+            
+            <div style="display: flex; align-items: center; color: var(--color-text-main); font-weight: 600; font-size: 0.9rem;">
+                Read Article <span style="color: var(--color-gold-main); margin-left: 8px;">&rarr;</span>
+            </div>
+            
+            <!-- Hover highlight line -->
+            <div style="position: absolute; bottom: 0; left: 0; height: 3px; width: 0%; background: var(--color-gold-main); transition: width 0.3s ease;" class="card-highlight"></div>
+            
+        </a>
+    {% empty %}
+        <div class="card" style="grid-column: 1 / -1; text-align: center; padding: 5rem 2rem; background: transparent; border: 1px dashed rgba(255,255,255,0.1);">
+            <div style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.5;">📰</div>
+            <h3 style="color: #fff; margin-bottom: 0.5rem;">No updates running</h3>
+            <p style="color: var(--color-text-muted);">The institutional logic feed is currently quiet. Check back shortly.</p>
+        </div>
+    {% endfor %}
+</div>
+
+<style>
+    .card:hover { border-color: rgba(245, 198, 72, 0.3); transform: translateY(-4px); box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+    .card:hover h3 { color: var(--color-gold-main); }
+    .card:hover .card-highlight { width: 100%; }
+</style>
+{% endblock %}

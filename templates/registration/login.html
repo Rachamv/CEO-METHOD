@@ -1,0 +1,62 @@
+{% extends 'base_auth.html' %}
+{% load widget_tweaks %}
+
+{% block title %}Log In - The CEO Method{% endblock %}
+
+{% block content %}
+<h1 style="text-align: center; font-size: 2.2rem; font-weight: 700; margin-bottom: 2rem;">Welcome</h1>
+
+<form method="post">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+        <div style="color: #A32D2D; margin-bottom: 1rem; text-align: center;">
+            {{ form.non_field_errors }}
+        </div>
+    {% endif %}
+    
+    <div class="form-group" style="margin-bottom: 1.5rem;">
+        <label class="form-label" for="{{ form.username.id_for_label }}" style="font-size: 1rem;">Email Address</label>
+        {% render_field form.username type="email" placeholder="trade@ceomethod.com" class="form-control" style="padding: 1rem; border-radius: 8px;" %}
+        {% if form.username.errors %}
+            <div style="color: #A32D2D; font-size: 0.85rem; margin-top: 0.25rem;">{{ form.username.errors }}</div>
+        {% endif %}
+    </div>
+    
+    <div class="form-group" style="margin-bottom: 1.5rem;">
+        <label class="form-label" for="{{ form.password.id_for_label }}" style="font-size: 1rem;">Password</label>
+        {% render_field form.password class="form-control" style="padding: 1rem; border-radius: 8px;" %}
+        {% if form.password.errors %}
+            <div style="color: #A32D2D; font-size: 0.85rem; margin-top: 0.25rem;">{{ form.password.errors }}</div>
+        {% endif %}
+    </div>
+
+    <!-- Show Password Toggle -->
+    <div style="margin-top: -0.5rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+        <input type="checkbox" id="showPassword" onclick="togglePassword()" style="cursor: pointer; width: 16px; height: 16px; accent-color: var(--color-gold-main);">
+        <label for="showPassword" style="color: var(--color-text-muted); font-size: 0.9rem; cursor: pointer;">Show password</label>
+    </div>
+
+    <div style="margin-bottom: 1.5rem;">
+        <a href="#" style="color: var(--color-gold-main); font-size: 0.95rem;">Forgot Password?</a>
+    </div>
+
+    <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem; font-size: 1.1rem; border-radius: 8px;">Login</button>
+    <input type="hidden" name="next" value="{{ next|default:'' }}">
+</form>
+
+<script>
+    function togglePassword() {
+        const toggle = document.getElementById("showPassword");
+        const passInput = document.getElementById("{{ form.password.id_for_label }}");
+        if (passInput) {
+            passInput.type = toggle.checked ? "text" : "password";
+        }
+    }
+</script>
+
+<div style="text-align: center; margin-top: 2rem; font-size: 0.95rem;">
+    <p style="color: var(--color-text-muted);">
+        Don't have an account? <a href="{% url 'register' %}" style="text-decoration: underline;">Sign up NOW 🚀</a>
+    </p>
+</div>
+{% endblock %}

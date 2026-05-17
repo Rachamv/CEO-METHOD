@@ -1,0 +1,62 @@
+{% extends 'base_auth.html' %}
+{% load widget_tweaks %}
+
+{% block title %}Register - The CEO Method{% endblock %}
+
+{% block content %}
+<h1 style="text-align: center; font-size: 2rem; font-weight: 700; margin-bottom: 2rem;">Sign Up NOW 🚀</h1>
+
+<form method="post">
+    {% csrf_token %}
+    {% if ref %}
+    <input type="hidden" name="ref" value="{{ ref }}">
+    {% endif %}
+    
+    {% if form.non_field_errors %}
+        <div style="color: #A32D2D; margin-bottom: 1rem; text-align: center;">
+            {{ form.non_field_errors }}
+        </div>
+    {% endif %}
+    
+    {% for field in form %}
+    <div class="form-group" style="margin-bottom: 1.25rem;">
+        <label class="form-label" for="{{ field.id_for_label }}" style="font-size: 0.95rem;">{{ field.label }}</label>
+        {% render_field field class="form-control" style="padding: 0.85rem 1rem; border-radius: 8px;" %}
+        
+        {% if field.help_text %}
+            <small style="color: var(--color-text-muted); display: block; margin-top: 0.25rem; font-size: 0.8rem;">{{ field.help_text|safe }}</small>
+        {% endif %}
+        
+        {% for error in field.errors %}
+            <div style="color: #A32D2D; font-size: 0.85rem; margin-top: 0.25rem;">{{ error }}</div>
+        {% endfor %}
+    </div>
+    {% endfor %}
+
+    <!-- Show Password Toggle -->
+    <div style="margin-top: -0.5rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+        <input type="checkbox" id="showPasswords" onclick="togglePasswords()" style="cursor: pointer; width: 16px; height: 16px; accent-color: var(--color-gold-main);">
+        <label for="showPasswords" style="color: var(--color-text-muted); font-size: 0.9rem; cursor: pointer;">Show passwords</label>
+    </div>
+
+    <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem; font-size: 1.1rem; border-radius: 8px;">Create Account</button>
+</form>
+
+<script>
+    function togglePasswords() {
+        const toggle = document.getElementById("showPasswords");
+        const inputs = document.querySelectorAll("input");
+        inputs.forEach(input => {
+            if (input.name.toLowerCase().includes("password")) {
+                input.type = toggle.checked ? "text" : "password";
+            }
+        });
+    }
+</script>
+
+<div style="text-align: center; margin-top: 2rem; font-size: 0.95rem;">
+    <p style="color: var(--color-text-muted);">
+        Already have an account? <a href="{% url 'login' %}" style="text-decoration: underline;">Log in here</a>
+    </p>
+</div>
+{% endblock %}

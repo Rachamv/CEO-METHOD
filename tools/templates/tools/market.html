@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Market Analysis | The CEO Method{% endblock %}
+
+{% block content %}
+<div class="row fade-in">
+    <!-- Header -->
+    <div class="col-md-12 mb-4">
+        <h2 class="section-title">
+            <span style="color: var(--color-gold-main);">Live Market</span> Analysis
+        </h2>
+        <p class="text-muted">Real-time trading environment powered by enterprise APIs.</p>
+    </div>
+
+    <!-- Twelve Data Panel (Multi-Asset) -->
+    <div class="col-md-12 mb-5">
+        <div class="card premium-panel">
+            <h3 class="card-title text-center mb-4"><i class="fas fa-globe"></i> Twelve Data Global Tracker</h3>
+            
+            {% if td_error %}
+            <div class="alert alert-danger" style="background-color: rgba(163, 45, 45, 0.1); border-left: 4px solid var(--color-danger); color: #f1f1f1;">
+                <strong><i class="fas fa-exclamation-triangle"></i> Twelve Data Disconnected:</strong> {{ td_error }}
+            </div>
+            {% endif %}
+
+            {% if td_market_data %}
+            <div class="row text-center mt-3 mb-3" style="display: flex; justify-content: center; flex-wrap: wrap;">
+                {% for asset in td_market_data %}
+                <div class="col-md-4 mb-3">
+                    <div class="data-block" style="background: rgba(212, 175, 55, 0.1); border: 1px solid var(--color-gold-main); border-radius: 8px; padding: 20px; height: 100%;">
+                        <h6 style="color: var(--color-gold-light); font-weight: bold; text-transform: uppercase;">{{ asset.symbol }}</h6>
+                        <h3 style="margin: 0; color: #fff;">{{ asset.price }}</h3>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+
+    <!-- Alpha Vantage Panel (Forex Deep Dive) -->
+    <div class="col-md-12">
+        <div class="card premium-panel" style="border-color: #2c2c2c; background: #121212;">
+            <h3 class="card-title text-center mb-4"><i class="fas fa-chart-line"></i> Alpha Vantage Forex Deep Dive</h3>
+            
+            {% if av_error %}
+            <div class="alert alert-danger" style="background-color: rgba(163, 45, 45, 0.1); border-left: 4px solid var(--color-danger); color: #f1f1f1;">
+                <strong><i class="fas fa-exclamation-triangle"></i> Feed Disconnected:</strong> {{ av_error }}
+                <p class="mt-2 text-muted" style="font-size: 0.9em;">(Free Alpha Vantage API caps at 25 requests daily.)</p>
+            </div>
+            {% endif %}
+
+            {% if av_market_data %}
+            <div class="row text-center mt-3 mb-3">
+                <div class="col-md-4 mb-3">
+                    <div class="data-block" style="background: rgba(44, 44, 44, 0.8); border: 1px solid #444; border-radius: 8px; padding: 20px;">
+                        <h6 style="color: #bbb; font-weight: bold; text-transform: uppercase;">Asset Pair</h6>
+                        <h3 style="margin: 0; color: #fff;">{{ av_market_data.pair }}</h3>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="data-block" style="background: rgba(44, 44, 44, 0.8); border: 1px solid #444; border-radius: 8px; padding: 20px;">
+                        <h6 style="color: #bbb; font-weight: bold; text-transform: uppercase;">Real-Time Exchange Rate</h6>
+                        <h3 style="margin: 0; color: var(--color-gold-dim);">{{ av_market_data.rate }}</h3>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="data-block" style="background: rgba(44, 44, 44, 0.8); border: 1px solid #444; border-radius: 8px; padding: 20px;">
+                        <h6 style="color: #bbb; font-weight: bold; text-transform: uppercase;">Bid / Ask Spread</h6>
+                        <h4 style="margin: 0; color: #fff;"><span style="color: var(--color-success);">{{ av_market_data.bid }}</span> // <span style="color: var(--color-danger);">{{ av_market_data.ask }}</span></h4>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-4">
+                <small class="text-muted"><i class="fas fa-clock"></i> AV Feed Refreshed: {{ av_market_data.refresh }} [{{ av_market_data.timezone }}]</small>
+            </div>
+            {% endif %}
+
+            <div class="mt-5 text-center">
+                <a href="{% url 'market_analysis' %}" class="btn btn-outline" style="border-width: 1px; border-color: #555; color: #bbb;"><i class="fas fa-sync-alt"></i> Force API Sync</a>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="The CEO Method - Premium Trading Platform">
+    <title>{% block title %}The CEO Method{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v={% now 'U' %}">
+    <link rel="icon" type="image/png" href="{% static 'images/ceo-logo.png' %}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <div class="app-wrapper">
+        <!-- Dashboard Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <a href="{% url 'home' %}">
+                    <img src="{% static 'images/ceo-logo.png' %}?v={% now 'U' %}" alt="The CEO Method" style="height: 48px; width: auto; object-fit: contain;">
+                </a>
+                <div class="account-selector" style="font-size: 0.9em; overflow: hidden; text-overflow: ellipsis; max-width: 170px; white-space: nowrap;" title="{{ user.username }}">
+                    Welcome,<br>
+                    <strong style="font-size: 1.1em; color: var(--color-gold-main);">
+                        {% if user.is_authenticated %}
+                            {% if user.first_name %}{{ user.first_name }}{% else %}{{ user.username|truncatechars:18 }}{% endif %}
+                        {% else %}
+                            Trader
+                        {% endif %}
+                    </strong>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="{% url 'home' %}" class="nav-item {% if request.resolver_match.url_name == 'home' %}active{% endif %}">
+                    <svg style="margin-right: 12px; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg> Home
+                </a>
+                <a href="{% url 'course_list' %}" class="nav-item {% if 'course' in request.resolver_match.url_name or 'lesson' in request.resolver_match.url_name %}active{% endif %}">
+                    <svg style="margin-right: 12px; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg> The Academy
+                </a>
+                <a href="{% url 'chart_patterns' %}" class="nav-item {% if request.resolver_match.url_name == 'chart_patterns' %}active{% endif %}">
+                    <svg style="margin-right: 12px; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;" viewBox="0 0 24 24"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.98-3A2.5 2.5 0 0 1 9.5 2Z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 14.5 2Z"/></svg> Chart Patterns AI
+                </a>
+                <a href="{% url 'planner' %}" class="nav-item {% if 'planner' in request.resolver_match.url_name %}active{% endif %}">
+                    <svg style="margin-right: 12px; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> Six Figure Planner
+                </a>
+                <a href="{% url 'challenges' %}" class="nav-item {% if 'challenge' in request.resolver_match.url_name or 'terminal' in request.resolver_match.url_name %}active{% endif %}">
+                    <svg style="margin-right: 12px; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> Evaluations
+                </a>
+                <a href="{% url 'post_list' %}" class="nav-item {% if 'post' in request.resolver_match.url_name %}active{% endif %}">
+                    <svg style="margin-right: 12px; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;" viewBox="0 0 24 24"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg> Blog
+                </a>
+                <a href="{% url 'profile' %}" class="nav-item {% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
+                    <svg style="margin-right: 12px; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg> Settings & Profile
+                </a>
+                {% if user.is_staff %}
+                <a href="/admin/" class="nav-item" style="color: var(--color-gold-main);">
+                    <svg style="margin-right: 12px; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> <strong>Admin Portal</strong>
+                </a>
+                {% endif %}
+            </nav>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <header class="topbar">
+                <div class="current-path">
+                    <span style="color: var(--color-text-muted);">Dashboard /</span> 
+                    <strong style="color: var(--color-text-main);">Overview</strong>
+                </div>
+                <div class="user-actions">
+                    {% if user.is_authenticated %}
+                        <form action="{% url 'logout' %}" method="post" style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline" style="padding: 0.5rem 1rem; font-size: 0.8rem; font-family: inherit;">LOG OUT</button>
+                        </form>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="btn btn-primary" style="padding: 0.5rem 1rem; font-size: 0.8rem;">LOGIN</a>
+                    {% endif %}
+                </div>
+            </header>
+
+            <div class="content-inner">
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="card" style="margin-bottom: 2rem; border-color: var(--color-gold-main); padding: 1rem;">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                {% block content %}
+                {% endblock %}
+            </div>
+        </main>
+    </div>
+
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

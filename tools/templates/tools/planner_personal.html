@@ -1,0 +1,34 @@
+{% extends 'tools/planner_base.html' %}
+
+{% block planner_content %}
+<!-- PERSONAL -->
+<div class="stitle">Personal account planner</div>
+<div class="ssub">Your live trading account. Do not withdraw — let it compound.</div>
+
+<div class="card-planner">
+    <div style="font-size:13px;font-weight:500;margin-bottom:12px;color:var(--color-text-main)">Inputs</div>
+    <div class="cr"><label>Starting capital ($)</label><input type="number" id="p-start" value="5000" min="100" oninput="calcAll()"></div>
+    <div class="cr"><label>Monthly addition ($)</label><input type="number" id="p-add" value="200" min="0" oninput="calcAll()"></div>
+    <div class="cr"><label>Monthly growth rate (%)</label><input type="range" id="p-rate" min="1" max="10" step="0.5" value="3" oninput="calcAll()"><span class="val" id="p-rate-out">3%</span></div>
+    <div class="cr"><label>Monthly income target ($)</label><input type="number" id="p-target" value="5000" min="100" oninput="calcAll()"></div>
+</div>
+
+<div class="mg" id="p-metrics"></div>
+
+<div class="card-planner">
+    <div style="font-size:13px;font-weight:500;margin-bottom:8px;color:var(--color-text-main)">Growth chart</div>
+    <div style="position:relative;width:100%;height:240px"><canvas id="pChart" role="img" aria-label="Personal account projected growth over 60 months.">Personal account growth.</canvas></div>
+</div>
+
+<div class="card-planner">
+    <div style="font-size:13px;font-weight:500;margin-bottom:10px;color:var(--color-text-main)">Month-by-month tracker</div>
+    <div class="tw">
+        <table>
+            <thead>
+                <tr><th>Period</th><th>Month</th><th>Projected ($)</th><th>Monthly profit ($)</th><th>Actual balance ($)</th><th>vs Plan</th></tr>
+            </thead>
+            <tbody id="p-tbody"></tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

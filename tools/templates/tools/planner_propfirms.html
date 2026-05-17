@@ -1,0 +1,30 @@
+{% extends 'tools/planner_base.html' %}
+
+{% block planner_content %}
+<!-- PROP FIRMS -->
+<div class="stitle">Prop firm accounts</div>
+<div class="ssub">Add all your funded / prop accounts. Payouts automatically feed into your combined projection.</div>
+<div class="info-box">Add each prop firm separately. All monthly payouts are totalled and used in the dashboard combined projection. Transfer every payout into your personal account to maximise compounding.</div>
+
+<button class="add-btn" onclick="addPropFirm()">+ Add prop firm</button>
+<div id="prop-firms-container"></div>
+<div class="mg" id="pf-total-metrics"></div>
+
+<div class="card-planner">
+    <div style="font-size:13px;font-weight:500;margin-bottom:8px;color:var(--color-text-main)">Monthly payout by firm</div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:10px;font-size:12px;color:var(--color-text-muted)" id="pf-legend"></div>
+    <div style="position:relative;width:100%;height:260px"><canvas id="pfChart" role="img" aria-label="Stacked bar chart of monthly payouts by prop firm.">Monthly prop firm payouts.</canvas></div>
+</div>
+
+<div class="card-planner">
+    <div style="font-size:13px;font-weight:500;margin-bottom:10px;color:var(--color-text-main)">Payout tracker</div>
+    <div class="tw">
+        <table>
+            <thead>
+                <tr><th>Month</th><th>Firm</th><th>Expected ($)</th><th>Actual ($)</th><th>Transferred?</th></tr>
+            </thead>
+            <tbody id="pf-tbody"></tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

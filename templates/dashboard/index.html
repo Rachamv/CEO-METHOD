@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - The CEO Method{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <div>
+        <h1 style="font-size: 2rem; margin-bottom: 0.5rem;">Accounts</h1>
+        <p style="color: var(--color-text-muted);">Unlock your trading potential with The CEO Method. Start evaluating now!</p>
+    </div>
+    <a href="{% url 'challenges' %}" class="btn btn-primary" style="padding: 1rem 2rem; font-weight: bold;">Get Funded</a>
+</div>
+
+<!-- Tabs -->
+<div style="display: flex; gap: 2rem; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 2rem;">
+    <div style="padding-bottom: 0.5rem; border-bottom: 2px solid var(--color-gold-main); color: var(--color-gold-main); font-weight: bold; cursor: pointer;">CFDs</div>
+    <div style="padding-bottom: 0.5rem; color: var(--color-text-muted); cursor: pointer;">Futures</div>
+</div>
+<div style="display: flex; gap: 1rem; margin-bottom: 3rem; background: rgba(255,255,255,0.02); padding: 0.5rem; border-radius: 8px; width: max-content;">
+    <div style="padding: 0.5rem 2rem; background: var(--color-gold-main); color: #000; border-radius: 4px; font-weight: bold; cursor: pointer;">Active</div>
+    <div style="padding: 0.5rem 2rem; color: var(--color-text-muted); cursor: pointer;">Inactive</div>
+    <div style="padding: 0.5rem 2rem; color: var(--color-text-muted); cursor: pointer;">Breached</div>
+</div>
+
+{% if active_challenge %}
+<!-- PROP FIRM EVALUATION DASHBOARD -->
+<div class="card" style="margin-bottom: 2.5rem; padding: 2.5rem; border: 1px solid rgba(212, 175, 55, 0.2); background: linear-gradient(135deg, rgba(20,24,33,1) 0%, rgba(20,20,20,0.9) 100%);">
+    
+    <!-- Header -->
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 2rem;">
+        <div>
+            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 0.5rem;">
+                <h2 style="font-size: 1.5rem; color: #fff; margin: 0;">{{ active_challenge.tier.name }}</h2>
+                <span style="font-size: 0.75rem; background: rgba(29, 158, 117, 0.15); color: #1D9E75; padding: 0.25rem 0.6rem; border-radius: 4px; font-weight: bold; border: 1px solid rgba(29, 158, 117, 0.3);">{{ active_challenge.status|upper }}</span>
+            </div>
+            <p style="color: var(--color-text-muted); font-size: 0.95rem; margin: 0;">Account Size: ${{ active_challenge.starting_balance|floatformat:"0" }}</p>
+        </div>
+        
+        <div style="text-align: right;">
+            <p style="color: var(--color-text-muted); font-size: 0.9rem; margin-bottom: 0.25rem; text-transform: uppercase; letter-spacing: 1px;">Current Equity</p>
+            <h3 style="font-size: 2.5rem; color: #1D9E75; margin: 0;">${{ active_challenge.current_balance }}</h3>
+            <div>
+                <a href="{% url 'trading_terminal' active_challenge.id %}" class="btn btn-primary" style="margin-top: 1rem; margin-right: 0.5rem; font-size: 0.85rem; padding: 0.5rem 1rem; display: inline-block; font-weight: bold;">Open Simulator</a>
+                <a href="{% url 'challenge_analytics' active_challenge.id %}" class="btn btn-outline" style="margin-top: 1rem; font-size: 0.85rem; padding: 0.5rem 1rem; display: inline-block;">Active Details</a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Metrics Grid -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+        
+        <!-- Profit Target -->
+        <div style="background: var(--color-bg-input); padding: 1.5rem; border-radius: var(--radius-md); border-left: 3px solid #1D9E75;">
+            <p style="color: var(--color-text-muted); font-size: 0.85rem; margin-bottom: 0.5rem; text-transform: uppercase;">Profit Target ({{ active_challenge.tier.profit_target_pct|floatformat:"0" }}%)</p>
+            <h4 style="font-size: 1.5rem; color: #fff; margin-bottom: 0.5rem;">${{ active_challenge.target_balance|floatformat:"0" }}</h4>
+            <div style="width: 100%; height: 6px; background: rgba(255,255,255,0.05); border-radius: 3px; overflow: hidden;">
+                <div style="width: 30%; height: 100%; background: #1D9E75;"></div> <!-- Hardcoded 30% for mock visual -->
+            </div>
+        </div>
+        
+        <!-- Daily Drawdown -->
+        <div style="background: var(--color-bg-input); padding: 1.5rem; border-radius: var(--radius-md); border-left: 3px solid var(--color-gold-main);">
+            <p style="color: var(--color-text-muted); font-size: 0.85rem; margin-bottom: 0.5rem; text-transform: uppercase;">Daily Loss Limit ({{ active_challenge.tier.daily_loss_pct|floatformat:"0" }}%)</p>
+            <h4 style="font-size: 1.5rem; color: #fff; margin-bottom: 0.5rem;">${{ active_challenge.daily_breach_limit|floatformat:"0" }}</h4>
+            <p style="font-size: 0.8rem; color: var(--color-gold-main); margin: 0;">Status: Safe</p>
+        </div>
+        
+        <!-- Max Drawdown -->
+        <div style="background: var(--color-bg-input); padding: 1.5rem; border-radius: var(--radius-md); border-left: 3px solid #e74c3c;">
+            <p style="color: var(--color-text-muted); font-size: 0.85rem; margin-bottom: 0.5rem; text-transform: uppercase;">Max Drawdown ({{ active_challenge.tier.max_drawdown_pct|floatformat:"0" }}%)</p>
+            <h4 style="font-size: 1.5rem; color: #fff; margin-bottom: 0.5rem;">${{ active_challenge.hard_breach_limit|floatformat:"0" }}</h4>
+            <p style="font-size: 0.8rem; color: var(--color-text-muted); margin: 0;">Trailing from High Water Mark</p>
+        </div>
+        
+    </div>
+</div>
+{% else %}
+<!-- EMPTY STATE -->
+<div style="text-align: center; padding: 5rem 2rem;">
+    <div style="width: 120px; height: 120px; background: rgba(212,175,55,0.1); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 1.5rem;">
+        <svg style="width: 48px; height: 48px; fill: none; stroke: var(--color-gold-main); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+    </div>
+    <h2 style="color: var(--color-text-muted); font-weight: 500;">You have no active account</h2>
+    <a href="{% url 'challenges' %}" style="display: inline-block; margin-top: 2rem; color: var(--color-gold-main);">View Evaluation Plans →</a>
+</div>
+{% endif %}
+
+<!-- Quick Links Grid -->
+<div style="margin-top: 3rem;">
+    <h3 style="font-size: 1.5rem; margin-bottom: 1.5rem; color: #fff;">Platform Tools</h3>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+        
+        <a href="{% url 'planner' %}" class="card" style="text-decoration: none; padding: 2rem; border-color: rgba(255,255,255,0.05); transition: border-color 0.2s, transform 0.2s;" onmouseover="this.style.borderColor='var(--color-gold-main)'; this.style.transform='translateY(-2px)';" onmouseout="this.style.borderColor='rgba(255,255,255,0.05)'; this.style.transform='translateY(0)';">
+            <div style="margin-bottom: 1rem;"><svg style="width: 32px; height: 32px; fill: none; stroke: var(--color-gold-main); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+            <h3 style="font-size: 1.25rem; margin-bottom: 0.5rem; color: #fff;">Six Figure Planner</h3>
+            <p style="color: var(--color-text-muted); margin: 0;">Map out your path to profitability and manage withdrawals.</p>
+        </a>
+
+        <a href="{% url 'course_list' %}" class="card" style="text-decoration: none; padding: 2rem; border-color: rgba(255,255,255,0.05); transition: border-color 0.2s, transform 0.2s;" onmouseover="this.style.borderColor='var(--color-gold-main)'; this.style.transform='translateY(-2px)';" onmouseout="this.style.borderColor='rgba(255,255,255,0.05)'; this.style.transform='translateY(0)';">
+            <div style="margin-bottom: 1rem;"><svg style="width: 32px; height: 32px; fill: none; stroke: var(--color-gold-main); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></div>
+            <h3 style="font-size: 1.25rem; margin-bottom: 0.5rem; color: #fff;">The Academy</h3>
+            <p style="color: var(--color-text-muted); margin: 0;">Master liquidity models and algorithmic delivery concepts.</p>
+        </a>
+
+        <a href="{% url 'market_analysis' %}" class="card" style="text-decoration: none; padding: 2rem; border-color: rgba(255,255,255,0.05); transition: border-color 0.2s, transform 0.2s;" onmouseover="this.style.borderColor='var(--color-gold-main)'; this.style.transform='translateY(-2px)';" onmouseout="this.style.borderColor='rgba(255,255,255,0.05)'; this.style.transform='translateY(0)';">
+            <div style="margin-bottom: 1rem;"><svg style="width: 32px; height: 32px; fill: none; stroke: var(--color-gold-main); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg></div>
+            <h3 style="font-size: 1.25rem; margin-bottom: 0.5rem; color: #fff;">Live Market Analysis</h3>
+            <p style="color: var(--color-text-muted); margin: 0;">Real-time quotes and daily technical setups via API.</p>
+        </a>
+
+        <a href="{% url 'chart_patterns' %}" class="card" style="text-decoration: none; padding: 2rem; border-color: rgba(255,255,255,0.05); transition: border-color 0.2s, transform 0.2s;" onmouseover="this.style.borderColor='var(--color-gold-main)'; this.style.transform='translateY(-2px)';" onmouseout="this.style.borderColor='rgba(255,255,255,0.05)'; this.style.transform='translateY(0)';">
+            <div style="margin-bottom: 1rem;"><svg style="width: 32px; height: 32px; fill: none; stroke: var(--color-gold-main); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;" viewBox="0 0 24 24"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.98-3A2.5 2.5 0 0 1 9.5 2Z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 14.5 2Z"/></svg></div>
+            <h3 style="font-size: 1.25rem; margin-bottom: 0.5rem; color: #fff;">AI Pattern Screener</h3>
+            <p style="color: var(--color-text-muted); margin: 0;">Learn and identify 65 classical chart patterns with Claude AI.</p>
+        </a>
+        
+    </div>
+</div>
+
+<!-- Market Updates -->
+<div style="margin-top: 3rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <h3 style="font-size: 1.5rem; color: #fff; margin: 0;">Latest Market Updates</h3>
+        <a href="{% url 'post_list' %}" style="color: var(--color-gold-main); font-weight: 500; text-decoration: none;">View All &rarr;</a>
+    </div>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+        {% for post in recent_posts %}
+        <div class="card" style="padding: 1.5rem; border-color: rgba(255,255,255,0.05); display: flex; flex-direction: column;">
+            <p style="color: var(--color-gold-main); font-size: 0.8rem; font-weight: bold; text-transform: uppercase; margin-bottom: 0.5rem;">{{ post.created_on|date:"M d, Y" }}</p>
+            <h4 style="font-size: 1.15rem; margin-bottom: 1rem; color: #fff;">{{ post.title }}</h4>
+            <p style="color: var(--color-text-muted); font-size: 0.9rem; margin-bottom: 1.5rem; flex-grow: 1;">{{ post.content|striptags|truncatewords:20 }}</p>
+            <a href="{% url 'post_detail' post.slug %}" class="btn btn-outline" style="text-align: center; padding: 0.5rem; font-size: 0.85rem;">Read Update</a>
+        </div>
+        {% empty %}
+        <div style="grid-column: 1 / -1; text-align: center; padding: 3rem; color: var(--color-text-muted); background: rgba(255,255,255,0.02); border-radius: 8px;">
+            <p style="margin: 0;">No recent market updates.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% endblock %}

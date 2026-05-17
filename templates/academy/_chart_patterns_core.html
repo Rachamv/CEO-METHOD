@@ -1,0 +1,595 @@
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#0E0E0C;
+  --surface:#161614;
+  --surface2:#1E1E1B;
+  --border:#2A2A26;
+  --border2:#3A3A35;
+  --text:#E8E6DF;
+  --text2:#9A9890;
+  --text3:#5A5855;
+  --bull:#3EC97A;
+  --bull-bg:rgba(62,201,122,0.08);
+  --bear:#E8645A;
+  --bear-bg:rgba(232,100,90,0.08);
+  --neutral-bg:rgba(255,255,255,0.04);
+  --accent:#C8A96E;
+  --accent2:#8B6F3E;
+  --radius:10px;
+  --radius-lg:16px;
+  --glow-bull:0 0 20px rgba(62,201,122,0.15);
+  --glow-bear:0 0 20px rgba(232,100,90,0.15);
+}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;}
+
+/* HEADER */
+.header{background:var(--surface);border-bottom:1px solid var(--border);padding:1.25rem 2rem;position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;backdrop-filter:blur(10px);}
+.header-brand{display:flex;align-items:center;gap:12px;}
+.brand-icon{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,var(--accent2),var(--accent));display:flex;align-items:center;justify-content:center;font-size:16px;}
+.header-left h1{font-family:'Playfair Display',serif;font-size:18px;color:var(--text);letter-spacing:-0.01em;}
+.header-left p{font-size:11px;color:var(--text3);margin-top:2px;font-family:'JetBrains Mono',monospace;}
+.ai-badge{display:flex;align-items:center;gap:6px;background:linear-gradient(135deg,rgba(200,169,110,0.15),rgba(200,169,110,0.05));border:1px solid rgba(200,169,110,0.3);border-radius:20px;padding:5px 12px;font-size:11px;color:var(--accent);font-family:'JetBrains Mono',monospace;}
+.ai-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+
+/* CONTROLS */
+.app{padding:1.5rem 2rem;max-width:1400px;margin:0 auto;}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1rem;align-items:center;}
+.search{flex:1;min-width:200px;padding:8px 14px 8px 36px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface2);color:var(--text);font-size:13px;font-family:'Outfit',sans-serif;outline:none;transition:border-color 0.2s;position:relative;}
+.search-wrap{position:relative;flex:1;min-width:200px;}
+.search-wrap svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);opacity:0.4;pointer-events:none;}
+.search-wrap input{width:100%;padding:8px 14px 8px 36px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface2);color:var(--text);font-size:13px;font-family:'Outfit',sans-serif;outline:none;transition:border-color 0.2s;}
+.search-wrap input:focus{border-color:var(--border2);}
+.search-wrap input::placeholder{color:var(--text3);}
+.filter-btn{padding:7px 15px;border-radius:20px;border:1px solid var(--border);background:var(--surface2);color:var(--text2);font-size:12px;font-family:'Outfit',sans-serif;cursor:pointer;transition:all 0.2s;font-weight:500;}
+.filter-btn:hover{border-color:var(--border2);color:var(--text);}
+.filter-btn.active{background:var(--text);color:var(--bg);border-color:var(--text);}
+.filter-btn.bull-active{background:var(--bull-bg);color:var(--bull);border-color:rgba(62,201,122,0.4);}
+.filter-btn.bear-active{background:var(--bear-bg);color:var(--bear);border-color:rgba(232,100,90,0.4);}
+.count{font-size:11px;color:var(--text3);margin-bottom:1rem;font-family:'JetBrains Mono',monospace;}
+
+/* GRID */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1rem;cursor:pointer;transition:all 0.2s;position:relative;overflow:hidden;}
+.card::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity 0.2s;border-radius:var(--radius-lg);}
+.card.bull::before{background:radial-gradient(circle at top right,rgba(62,201,122,0.06),transparent 70%);}
+.card.bear::before{background:radial-gradient(circle at top right,rgba(232,100,90,0.06),transparent 70%);}
+.card:hover{border-color:var(--border2);transform:translateY(-2px);}
+.card:hover::before{opacity:1;}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px;position:relative;}
+.card-name{font-size:13px;font-weight:500;color:var(--text);line-height:1.3;font-family:'Outfit',sans-serif;}
+.badge{font-size:10px;padding:2px 7px;border-radius:20px;white-space:nowrap;margin-left:6px;flex-shrink:0;font-weight:500;font-family:'JetBrains Mono',monospace;}
+.badge-bull{background:var(--bull-bg);color:var(--bull);border:1px solid rgba(62,201,122,0.2);}
+.badge-bear{background:var(--bear-bg);color:var(--bear);border:1px solid rgba(232,100,90,0.2);}
+.badge-neutral{background:var(--neutral-bg);color:var(--text2);border:1px solid var(--border);}
+.card-type{font-size:10px;color:var(--text3);margin-bottom:8px;font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:0.05em;}
+.diagram{width:100%;height:70px;display:block;}
+.reliability{display:flex;gap:3px;align-items:center;margin-top:8px;}
+.rel-dot{width:6px;height:6px;border-radius:50%;}
+.rel-filled{background:var(--accent);}
+.rel-empty{background:var(--border);}
+.ai-hint{font-size:10px;color:var(--text3);margin-top:6px;font-family:'JetBrains Mono',monospace;display:flex;align-items:center;gap:4px;opacity:0;transition:opacity 0.2s;}
+.card:hover .ai-hint{opacity:1;}
+
+/* OVERLAY */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:100;align-items:center;justify-content:center;padding:1rem;backdrop-filter:blur(8px);}
+.overlay.open{display:flex;}
+.detail-box{background:var(--surface);border-radius:var(--radius-lg);border:1px solid var(--border);max-width:560px;width:100%;max-height:92vh;overflow-y:auto;display:flex;flex-direction:column;box-shadow:0 24px 80px rgba(0,0,0,0.6);}
+.detail-head{padding:1.5rem 1.5rem 1rem;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--surface);z-index:2;border-radius:var(--radius-lg) var(--radius-lg) 0 0;}
+.detail-title-row{display:flex;justify-content:space-between;align-items:flex-start;}
+.detail-name{font-family:'Playfair Display',serif;font-size:22px;color:var(--text);line-height:1.2;}
+.close-btn{background:var(--surface2);border:1px solid var(--border);border-radius:8px;font-size:16px;cursor:pointer;color:var(--text2);padding:5px 11px;line-height:1;transition:all 0.15s;}
+.close-btn:hover{background:var(--border);color:var(--text);}
+.detail-badges{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;}
+.detail-body{padding:1.25rem 1.5rem;display:flex;flex-direction:column;gap:1rem;}
+.detail-diagram-wrap{border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;background:var(--bg);}
+.detail-diagram{width:100%;height:130px;display:block;}
+.section{display:flex;flex-direction:column;gap:5px;}
+.section-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;font-family:'JetBrains Mono',monospace;font-weight:500;}
+.section-value{font-size:13px;color:var(--text);line-height:1.6;}
+.trade-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+.trade-cell{background:var(--surface2);border-radius:var(--radius);padding:0.75rem;border:1px solid var(--border);}
+.trade-cell.entry{border-color:rgba(62,201,122,0.2);}
+.trade-cell.stop{border-color:rgba(232,100,90,0.2);}
+.trade-cell.target{border-color:rgba(200,169,110,0.2);}
+.trade-cell .section-label{margin-bottom:4px;}
+.trade-cell.entry .section-label{color:var(--bull);}
+.trade-cell.stop .section-label{color:var(--bear);}
+.trade-cell.target .section-label{color:var(--accent);}
+
+/* AI NOTE SECTION */
+.ai-section{border:1px solid rgba(200,169,110,0.2);border-radius:var(--radius-lg);overflow:hidden;}
+.ai-section-header{background:linear-gradient(135deg,rgba(200,169,110,0.1),rgba(200,169,110,0.03));padding:0.85rem 1rem;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(200,169,110,0.15);}
+.ai-section-title{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--accent);font-family:'JetBrains Mono',monospace;font-weight:500;text-transform:uppercase;letter-spacing:0.06em;}
+.ai-section-title svg{flex-shrink:0;}
+.ai-section-body{padding:1rem;}
+.ai-note-text{font-size:13px;color:var(--text2);line-height:1.8;}
+.ai-note-text p{margin-bottom:0.75rem;}
+.ai-note-text p:last-child{margin-bottom:0;}
+.ai-note-text strong{color:var(--text);font-weight:500;}
+
+/* LOADING STATE */
+.ai-loading{display:flex;flex-direction:column;gap:10px;padding:0.5rem 0;}
+.skeleton{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--border) 25%,var(--border2) 50%,var(--border) 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.skeleton.w-full{width:100%;}
+.skeleton.w-3\/4{width:75%;}
+.skeleton.w-5\/6{width:83%;}
+.skeleton.w-2\/3{width:66%;}
+
+/* ASK MORE */
+.ask-section{border-top:1px solid rgba(200,169,110,0.15);padding:0.85rem 1rem;display:flex;gap:8px;}
+.ask-input{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:8px 12px;color:var(--text);font-size:13px;font-family:'Outfit',sans-serif;outline:none;transition:border-color 0.2s;}
+.ask-input:focus{border-color:rgba(200,169,110,0.4);}
+.ask-input::placeholder{color:var(--text3);}
+.ask-btn{background:linear-gradient(135deg,var(--accent2),var(--accent));border:none;border-radius:var(--radius);padding:8px 16px;color:var(--bg);font-size:12px;font-family:'Outfit',sans-serif;font-weight:500;cursor:pointer;transition:opacity 0.2s;white-space:nowrap;}
+.ask-btn:hover{opacity:0.85;}
+.ask-btn:disabled{opacity:0.4;cursor:not-allowed;}
+
+/* CONVERSATION */
+.conversation{display:flex;flex-direction:column;gap:10px;padding:0 1rem 1rem;}
+.msg{padding:10px 12px;border-radius:var(--radius);font-size:13px;line-height:1.7;}
+.msg.user{background:var(--surface2);border:1px solid var(--border);color:var(--text2);align-self:flex-end;max-width:85%;}
+.msg.ai{background:rgba(200,169,110,0.06);border:1px solid rgba(200,169,110,0.12);color:var(--text2);}
+.msg.ai strong{color:var(--text);}
+
+.no-results{text-align:center;padding:4rem;color:var(--text3);font-size:14px;grid-column:1/-1;}
+.divider{height:1px;background:var(--border);margin:0.5rem 0;}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-brand">
+    <div class="brand-icon">📊</div>
+    <div class="header-left">
+      <h1>Chart Pattern Reference</h1>
+      <p>65 classical TA patterns · AI-powered analysis</p>
+    </div>
+  </div>
+  <div class="ai-badge">
+    <div class="ai-dot"></div>
+    AI Teaching Mode
+  </div>
+</div>
+
+<div class="app">
+  <div class="controls">
+    <div class="search-wrap">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" placeholder="Search patterns…" oninput="filterPatterns()" id="search"/>
+    </div>
+    <button class="filter-btn active" onclick="setType('all',this)">All</button>
+    <button class="filter-btn" onclick="setType('reversal',this)">Reversal</button>
+    <button class="filter-btn" onclick="setType('continuation',this)">Continuation</button>
+    <button class="filter-btn" onclick="setType('neutral',this)">Neutral</button>
+    <button class="filter-btn" id="sig-bull" onclick="setSignal('bullish',this)">Bullish</button>
+    <button class="filter-btn" id="sig-bear" onclick="setSignal('bearish',this)">Bearish</button>
+  </div>
+  <div class="count" id="count">65 patterns</div>
+  <div class="grid" id="grid"></div>
+  <div class="overlay" id="overlay" onclick="closeDetail(event)">
+    <div class="detail-box" id="detail-box"></div>
+  </div>
+</div>
+
+<script>
+const patterns=[
+{name:"Head & Shoulders",type:"reversal",signal:"bearish",tf:"Any",reliability:4,desc:"A peak (head) flanked by two smaller peaks (shoulders). Neckline break below confirms bearish reversal.",entry:"Short below neckline break",stop:"Above right shoulder high",target:"Head height projected down from neckline",drawType:"hs"},
+{name:"Inverse Head & Shoulders",type:"reversal",signal:"bullish",tf:"Any",reliability:4,desc:"Trough (head) flanked by two shallower troughs (shoulders). Neckline break upward confirms bullish reversal.",entry:"Long above neckline breakout",stop:"Below right shoulder low",target:"Head depth added to neckline",drawType:"ihs"},
+{name:"Double Top",type:"reversal",signal:"bearish",tf:"Any",reliability:4,desc:"Two peaks at approximately the same level. Second peak fails to break the first. Neckline break confirms.",entry:"Short below neckline",stop:"Above second top",target:"Distance from tops to neckline projected down",drawType:"doubletop"},
+{name:"Double Bottom",type:"reversal",signal:"bullish",tf:"Any",reliability:4,desc:"Two troughs at approximately the same level. Break above neckline confirms bullish reversal.",entry:"Long above neckline",stop:"Below second bottom",target:"Distance from bottoms to neckline projected up",drawType:"doublebottom"},
+{name:"Triple Top",type:"reversal",signal:"bearish",tf:"Any",reliability:3,desc:"Three peaks at similar levels. Stronger resistance signal than double top. Neckline break confirms.",entry:"Short below neckline",stop:"Above tops",target:"Pattern height projected down",drawType:"tripletop"},
+{name:"Triple Bottom",type:"reversal",signal:"bullish",tf:"Any",reliability:3,desc:"Three troughs at similar levels. Stronger support signal than double bottom. Neckline break confirms.",entry:"Long above neckline",stop:"Below bottoms",target:"Pattern height projected up",drawType:"triplebottom"},
+{name:"Cup & Handle",type:"continuation",signal:"bullish",tf:"Weekly/Daily",reliability:4,desc:"Rounded U-shaped bottom (cup) followed by a short downward drift (handle). Breakout above handle continues prior uptrend.",entry:"Long on handle resistance breakout",stop:"Below handle low",target:"Cup depth added to breakout",drawType:"cup"},
+{name:"Ascending Triangle",type:"continuation",signal:"bullish",tf:"Any",reliability:4,desc:"Flat horizontal resistance with rising lower trendline. Buyers increasingly aggressive. Break above flat top.",entry:"Long on flat top breakout",stop:"Below last higher low",target:"Triangle height projected up",drawType:"asctri"},
+{name:"Descending Triangle",type:"continuation",signal:"bearish",tf:"Any",reliability:4,desc:"Flat horizontal support with falling upper trendline. Sellers increasingly aggressive. Break below flat bottom.",entry:"Short on flat bottom breakdown",stop:"Above last lower high",target:"Triangle height projected down",drawType:"desctri"},
+{name:"Symmetrical Triangle",type:"continuation",signal:"neutral",tf:"Any",reliability:3,desc:"Two converging trendlines with equal slope. Breakout direction determines bias.",entry:"Trade the breakout direction",stop:"Opposite side of triangle",target:"Widest part projected from breakout",drawType:"symtri"},
+{name:"Flag (Bull)",type:"continuation",signal:"bullish",tf:"Intraday/Daily",reliability:5,desc:"Sharp move up (flagpole) then tight downward channel (flag). Break above upper channel continues the move.",entry:"Long on upper channel breakout",stop:"Below flag low",target:"Flagpole length added to breakout",drawType:"bullflag"},
+{name:"Flag (Bear)",type:"continuation",signal:"bearish",tf:"Intraday/Daily",reliability:5,desc:"Sharp move down (flagpole) then tight upward channel (bear flag). Break below lower channel continues.",entry:"Short on lower channel breakdown",stop:"Above flag high",target:"Flagpole length projected down",drawType:"bearflag"},
+{name:"Pennant",type:"continuation",signal:"bullish",tf:"Intraday/Daily",reliability:4,desc:"Flagpole followed by a small symmetrical triangle. Tighter than a flag. High-momentum continuation.",entry:"Long on pennant breakout",stop:"Below pennant low",target:"Flagpole length from breakout",drawType:"pennant"},
+{name:"Rising Wedge",type:"reversal",signal:"bearish",tf:"Any",reliability:3,desc:"Higher highs and higher lows but converging. Despite looking bullish, signals weakening momentum and bearish reversal.",entry:"Short on lower trendline break",stop:"Above last swing high",target:"Start of wedge",drawType:"risingwedge"},
+{name:"Falling Wedge",type:"reversal",signal:"bullish",tf:"Any",reliability:3,desc:"Lower lows and lower highs but converging. Despite looking bearish, signals demand building and bullish reversal.",entry:"Long on upper trendline break",stop:"Below last swing low",target:"Start of wedge",drawType:"fallingwedge"},
+{name:"Rectangle",type:"continuation",signal:"neutral",tf:"Any",reliability:3,desc:"Price ranges between flat horizontal support and resistance. Continuation in prior trend direction on breakout.",entry:"Trade the breakout direction",stop:"Opposite side of range",target:"Range height projected from breakout",drawType:"rectangle"},
+{name:"Broadening Formation",type:"reversal",signal:"neutral",tf:"Any",reliability:2,desc:"Higher highs AND lower lows — expanding volatility. Megaphone shape. Signals increasing indecision.",entry:"Fade extremes at trendlines",stop:"Beyond trendline",target:"Opposite trendline",drawType:"broadening"},
+{name:"Rounding Bottom",type:"reversal",signal:"bullish",tf:"Weekly/Monthly",reliability:3,desc:"Long gradual curve from downtrend to uptrend. Saucer shape. Slow institutional accumulation.",entry:"Long on breakout above resistance",stop:"Below curve midpoint",target:"Depth of curve projected up",drawType:"roundbottom"},
+{name:"Rounding Top",type:"reversal",signal:"bearish",tf:"Weekly/Monthly",reliability:3,desc:"Inverted U shape. Gradual distribution. Slow reversal from uptrend to downtrend.",entry:"Short on break below support",stop:"Above curve midpoint",target:"Height projected down",drawType:"roundtop"},
+{name:"Island Reversal",type:"reversal",signal:"neutral",tf:"Any",reliability:3,desc:"Price cluster isolated by two gaps in opposite directions. Sharp short-term reversal signal.",entry:"Trade direction of the second gap",stop:"Inside the island",target:"Prior swing level",drawType:"island"},
+{name:"Diamond Top",type:"reversal",signal:"bearish",tf:"Any",reliability:2,desc:"Rare. Broadening then contracting price action at highs. Break below lower trendline.",entry:"Short on lower trendline break",stop:"Above formation high",target:"Diamond height projected down",drawType:"diamond"},
+{name:"Diamond Bottom",type:"reversal",signal:"bullish",tf:"Any",reliability:2,desc:"Rare. Diamond formation at market lows. Break above upper trendline is bullish.",entry:"Long on upper trendline break",stop:"Below formation low",target:"Diamond height projected up",drawType:"diamond"},
+{name:"Bullish Engulfing",type:"reversal",signal:"bullish",tf:"Any",reliability:4,desc:"Large bullish candle completely engulfs prior bearish candle. Strong buying overwhelms sellers.",entry:"Long above engulfing candle high",stop:"Below engulfing candle low",target:"Next significant resistance",drawType:"bulleng"},
+{name:"Bearish Engulfing",type:"reversal",signal:"bearish",tf:"Any",reliability:4,desc:"Large bearish candle completely engulfs prior bullish candle. Strong selling overwhelms buyers.",entry:"Short below engulfing candle low",stop:"Above engulfing candle high",target:"Next significant support",drawType:"beareng"},
+{name:"Hammer",type:"reversal",signal:"bullish",tf:"Any",reliability:3,desc:"Small body, long lower wick (2x+ body), tiny upper wick. Forms after downtrend. Buyers reject lower prices.",entry:"Long above hammer high",stop:"Below hammer low",target:"Next resistance level",drawType:"hammer"},
+{name:"Hanging Man",type:"reversal",signal:"bearish",tf:"Any",reliability:3,desc:"Same shape as hammer but at TOP of uptrend. Long lower wick signals sellers beginning to emerge.",entry:"Short below hanging man low",stop:"Above hanging man high",target:"Next support level",drawType:"hangingman"},
+{name:"Shooting Star",type:"reversal",signal:"bearish",tf:"Any",reliability:3,desc:"Small body, long upper wick, at top of uptrend. Buyers pushed high but sellers took full control.",entry:"Short below shooting star low",stop:"Above upper wick high",target:"Next support level",drawType:"shootingstar"},
+{name:"Inverted Hammer",type:"reversal",signal:"bullish",tf:"Any",reliability:3,desc:"Long upper wick, small body at bottom of downtrend. Despite looking bearish, signals growing buyer interest.",entry:"Long on next candle bullish confirmation",stop:"Below inverted hammer low",target:"Next resistance level",drawType:"invertedhammer"},
+{name:"Piercing Line",type:"reversal",signal:"bullish",tf:"Any",reliability:3,desc:"After a bearish candle, bullish candle opens below prior low but closes above the midpoint of the prior body.",entry:"Long above pattern high",stop:"Below pattern low",target:"Top of prior bearish candle",drawType:"piercingline"},
+{name:"Dark Cloud Cover",type:"reversal",signal:"bearish",tf:"Any",reliability:3,desc:"Bearish candle opens above prior bullish high but closes below its midpoint. Selling pressure returning.",entry:"Short below pattern low",stop:"Above pattern high",target:"Bottom of prior bullish candle",drawType:"darkcloud"},
+{name:"Morning Star",type:"reversal",signal:"bullish",tf:"Any",reliability:4,desc:"Three candles: long bearish, small indecision star, strong bullish. Classic bottom reversal.",entry:"Long above third candle high",stop:"Below first candle low",target:"Next resistance level",drawType:"morningstar"},
+{name:"Evening Star",type:"reversal",signal:"bearish",tf:"Any",reliability:4,desc:"Three candles: long bullish, small indecision star, strong bearish. Classic top reversal.",entry:"Short below third candle low",stop:"Above first candle high",target:"Next support level",drawType:"eveningstar"},
+{name:"Bullish Harami",type:"reversal",signal:"bullish",tf:"Any",reliability:2,desc:"Small bullish candle contained within the body of a prior large bearish candle. Momentum slowing.",entry:"Long on next candle bullish confirmation",stop:"Below outer candle low",target:"Next resistance level",drawType:"bullharami"},
+{name:"Bearish Harami",type:"reversal",signal:"bearish",tf:"Any",reliability:2,desc:"Small bearish candle within a prior large bullish candle body. Upward momentum stalling.",entry:"Short on bearish confirmation candle",stop:"Above outer candle high",target:"Next support level",drawType:"bearharami"},
+{name:"Three White Soldiers",type:"reversal",signal:"bullish",tf:"Any",reliability:4,desc:"Three consecutive long bullish candles, each opening in prior body and closing near high. Strong reversal.",entry:"Long after third candle closes",stop:"Below first candle low",target:"Prior swing high",drawType:"threewhite"},
+{name:"Three Black Crows",type:"reversal",signal:"bearish",tf:"Any",reliability:4,desc:"Three consecutive long bearish candles, each opening in prior body and closing near low. Strong reversal.",entry:"Short after third candle closes",stop:"Above first candle high",target:"Prior swing low",drawType:"threeblack"},
+{name:"Doji",type:"neutral",signal:"neutral",tf:"Any",reliability:2,desc:"Open and close at same level. Complete indecision. Context determines next move.",entry:"Wait for directional confirmation",stop:"Varies by context",target:"Varies by context",drawType:"doji"},
+{name:"Long-Legged Doji",type:"neutral",signal:"neutral",tf:"Any",reliability:2,desc:"Very long upper and lower wicks, tiny body. Maximum battle between bulls and bears — no winner.",entry:"Wait for directional confirmation",stop:"Beyond wick extremes",target:"Varies by context",drawType:"longlegd"},
+{name:"Dragonfly Doji",type:"reversal",signal:"bullish",tf:"Any",reliability:3,desc:"Open, high, close all near the top. Long lower wick. Sellers pushed down but buyers fully recovered.",entry:"Long on next candle confirmation",stop:"Below lower wick low",target:"Next resistance level",drawType:"dragonfly"},
+{name:"Gravestone Doji",type:"reversal",signal:"bearish",tf:"Any",reliability:3,desc:"Open, low, close all near the bottom. Long upper wick. Buyers pushed up but sellers fully recovered.",entry:"Short on next candle confirmation",stop:"Above upper wick high",target:"Next support level",drawType:"gravestone"},
+{name:"Bullish Marubozu",type:"continuation",signal:"bullish",tf:"Any",reliability:3,desc:"Full bullish candle with no wicks. Buyers dominated every tick of the session.",entry:"Long immediately or on small pullback",stop:"Below candle low",target:"Next resistance level",drawType:"bullmarub"},
+{name:"Bearish Marubozu",type:"continuation",signal:"bearish",tf:"Any",reliability:3,desc:"Full bearish candle with no wicks. Sellers dominated every tick of the session.",entry:"Short on next candle or small pullback",stop:"Above candle high",target:"Next support level",drawType:"bearmarub"},
+{name:"Tweezers Top",type:"reversal",signal:"bearish",tf:"Any",reliability:2,desc:"Two candles with equal highs after uptrend. Buyers failed at same price twice — double rejection.",entry:"Short below both candles' lows",stop:"Above equal highs",target:"Next support level",drawType:"tweezertop"},
+{name:"Tweezers Bottom",type:"reversal",signal:"bullish",tf:"Any",reliability:2,desc:"Two candles with equal lows after downtrend. Sellers failed at same price twice — double support.",entry:"Long above both candles' highs",stop:"Below equal lows",target:"Next resistance level",drawType:"tweezerbottom"},
+{name:"Abandoned Baby (Bull)",type:"reversal",signal:"bullish",tf:"Any",reliability:3,desc:"Bearish candle, isolated doji with gaps on both sides, bullish candle. Rare and highly reliable reversal.",entry:"Long above bullish candle high",stop:"Below doji low",target:"Prior swing high",drawType:"abandonedbull"},
+{name:"Abandoned Baby (Bear)",type:"reversal",signal:"bearish",tf:"Any",reliability:3,desc:"Bullish candle, isolated doji with gaps on both sides, bearish candle. Rare topping signal.",entry:"Short below bearish candle low",stop:"Above doji high",target:"Prior swing low",drawType:"abandonedbear"},
+{name:"Three Inside Up",type:"reversal",signal:"bullish",tf:"Any",reliability:3,desc:"Large bearish, bullish harami inside it, then bullish confirmation closing above first candle's open.",entry:"Long after third candle closes",stop:"Below first candle low",target:"Next resistance level",drawType:"threeinsideup"},
+{name:"Three Inside Down",type:"reversal",signal:"bearish",tf:"Any",reliability:3,desc:"Large bullish, bearish harami inside it, then bearish confirmation closing below first candle's open.",entry:"Short after third candle closes",stop:"Above first candle high",target:"Next support level",drawType:"threeinsidedown"},
+{name:"Three Outside Up",type:"reversal",signal:"bullish",tf:"Any",reliability:3,desc:"Small bearish, bullish engulfing, then third bullish candle closing higher. Confirmed engulfing reversal.",entry:"Long after third candle closes",stop:"Below engulfing candle low",target:"Next resistance level",drawType:"threeoutsideup"},
+{name:"Three Outside Down",type:"reversal",signal:"bearish",tf:"Any",reliability:3,desc:"Small bullish, bearish engulfing, then third bearish candle closing lower. Confirmed engulfing reversal.",entry:"Short after third candle closes",stop:"Above engulfing candle high",target:"Next support level",drawType:"threeoutsidedown"},
+{name:"Three-Line Strike",type:"reversal",signal:"neutral",tf:"Any",reliability:2,desc:"Three trend candles followed by one large opposite candle that closes past the first candle's open.",entry:"Trade direction of the strike candle",stop:"Opposite end of the pattern",target:"Next key level",drawType:"threelinestrike"},
+{name:"Two Black Gapping",type:"continuation",signal:"bearish",tf:"Any",reliability:3,desc:"Gap down then two consecutive bearish candles making lower lows. Start of a new downtrend.",entry:"Short below second candle",stop:"Above the gap",target:"Next support level",drawType:"twoblackgap"},
+{name:"Rising Three Methods",type:"continuation",signal:"bullish",tf:"Any",reliability:4,desc:"Long bullish, three small bearish within range, strong bullish to new highs. Pause then continuation.",entry:"Long on fifth candle breakout",stop:"Below consolidation low",target:"Pattern height projected up",drawType:"risingthree"},
+{name:"Falling Three Methods",type:"continuation",signal:"bearish",tf:"Any",reliability:4,desc:"Long bearish, three small bullish within range, strong bearish to new lows. Dead cat bounce then continuation.",entry:"Short on fifth candle breakdown",stop:"Above consolidation high",target:"Pattern height projected down",drawType:"fallingthree"},
+{name:"Bump and Run (Top)",type:"reversal",signal:"bearish",tf:"Daily/Weekly",reliability:2,desc:"Gradual uptrend then rapid parabolic rise (bump), followed by sharp reversal through lead-in trendline.",entry:"Short on lead-in trendline break",stop:"Above bump high",target:"Lead-in trendline origin",drawType:"bumprun"},
+{name:"Tasuki Gap Up",type:"continuation",signal:"bullish",tf:"Any",reliability:3,desc:"Two bullish candles with gap, third bearish partially fills gap but does NOT close it. Gap holds = continuation.",entry:"Long if gap holds",stop:"Below the gap",target:"Continuation of prior uptrend",drawType:"taskigapup"},
+{name:"Tasuki Gap Down",type:"continuation",signal:"bearish",tf:"Any",reliability:3,desc:"Two bearish candles with gap, third bullish partially fills gap but does NOT close it. Gap holds = continuation.",entry:"Short if gap holds",stop:"Above the gap",target:"Continuation of prior downtrend",drawType:"taskigapdown"},
+{name:"Belt Hold (Bull)",type:"reversal",signal:"bullish",tf:"Any",reliability:2,desc:"Opens at session low with no lower wick, closes near session high. Buyers dominated from first tick.",entry:"Long above belt hold high",stop:"Below belt hold low",target:"Next resistance level",drawType:"beltholdbull"},
+{name:"Belt Hold (Bear)",type:"reversal",signal:"bearish",tf:"Any",reliability:2,desc:"Opens at session high with no upper wick, closes near session low. Sellers dominated from first tick.",entry:"Short below belt hold low",stop:"Above belt hold high",target:"Next support level",drawType:"beltholdbear"},
+{name:"Separating Lines",type:"continuation",signal:"neutral",tf:"Any",reliability:2,desc:"Two opposite-colored candles that open at the same price. Second candle continues prior trend.",entry:"Trade direction of second candle",stop:"Opposite side of pattern",target:"Prior swing level",drawType:"seplines"},
+{name:"Side-by-Side White Lines",type:"continuation",signal:"bullish",tf:"Any",reliability:2,desc:"Gap up then two similar bullish candles side by side. Institutional continuation after a gap.",entry:"Long above second candle high",stop:"Below the gap",target:"Continuation of uptrend",drawType:"sidebyside"},
+{name:"Homing Pigeon",type:"reversal",signal:"bullish",tf:"Any",reliability:2,desc:"Large bearish then smaller bearish contained within it. Both bearish, but shrinking size signals exhaustion.",entry:"Long on bullish confirmation candle",stop:"Below first candle low",target:"Next resistance level",drawType:"homingpigeon"},
+{name:"Matching Low",type:"reversal",signal:"bullish",tf:"Any",reliability:2,desc:"Two consecutive candles closing at the exact same low. Equal closes establish strong support.",entry:"Long above pattern high",stop:"Below matching lows",target:"Next resistance level",drawType:"matchinglow"},
+{name:"Stalled Pattern",type:"reversal",signal:"bearish",tf:"Any",reliability:2,desc:"Long bullish, smaller bullish opening above prior close, bearish closing within second candle. Uptrend exhausting.",entry:"Short on bearish confirmation",stop:"Above second candle high",target:"Next support level",drawType:"stalled"},
+{name:"Stick Sandwich",type:"reversal",signal:"bullish",tf:"Any",reliability:2,desc:"Two bearish candles with same close sandwiching a bullish candle. Equal closes establish support.",entry:"Long above middle bullish candle high",stop:"Below matching closes",target:"Next resistance level",drawType:"sticksandwich"},
+{name:"Bullish Meeting Lines",type:"reversal",signal:"bullish",tf:"Any",reliability:2,desc:"Bearish candle followed by bullish candle closing at same price. Two candles meeting at support.",entry:"Long on confirmation candle",stop:"Below shared close",target:"Next resistance level",drawType:"meetingbull"},
+{name:"Bearish Meeting Lines",type:"reversal",signal:"bearish",tf:"Any",reliability:2,desc:"Bullish candle followed by bearish candle closing at same price. Two candles meeting at resistance.",entry:"Short on confirmation candle",stop:"Above shared close",target:"Next support level",drawType:"meetingbear"},
+{name:"Concealing Baby Swallow",type:"reversal",signal:"bearish",tf:"Any",reliability:1,desc:"Very rare four-candle pattern: two bearish Marubozu, gap down with upper wick, final bearish engulfs all.",entry:"Short after pattern completes",stop:"Above pattern high",target:"Next support level",drawType:"concealingbaby"},
+{name:"Ladder Bottom",type:"reversal",signal:"bullish",tf:"Any",reliability:2,desc:"Three descending bearish candles, smaller bearish with upper wick, then strong bullish. Gradual deceleration into reversal.",entry:"Long above fifth candle high",stop:"Below pattern low",target:"Next resistance level",drawType:"ladderbottom"}
+];
+
+// ─── DRAW ENGINE ───────────────────────────────────────────────────────────
+function drawDiagram(canvas,type,w,h){
+  const c=canvas.getContext('2d');
+  const dpr=window.devicePixelRatio||1;
+  canvas.width=w*dpr;canvas.height=h*dpr;
+  canvas.style.width=w+'px';canvas.style.height=h+'px';
+  c.scale(dpr,dpr);c.clearRect(0,0,w,h);
+  const bull='#3EC97A',bear='#E8645A',line='#5A5855';
+  c.strokeStyle=line;c.lineWidth=1.5;c.lineCap='round';c.lineJoin='round';
+  function candle(x,open,close,high,low,col){
+    c.strokeStyle=col;c.fillStyle=col;
+    c.beginPath();c.moveTo(x,high*h);c.lineTo(x,low*h);c.stroke();
+    const top=Math.min(open,close)*h,bot=Math.max(open,close)*h,ht=Math.max(bot-top,2);
+    c.fillRect(x-5,top,10,ht);
+  }
+  function ln(pts,col,lw){
+    c.strokeStyle=col||line;c.lineWidth=lw||1.5;c.beginPath();
+    pts.forEach(function(p,i){i===0?c.moveTo(p[0],p[1]*h):c.lineTo(p[0],p[1]*h);});
+    c.stroke();c.lineWidth=1.5;
+  }
+  const t=type;
+  if(t==='hs'){ln([[10,.7],[30,.4],[50,.7],[80,.1],[110,.7],[130,.4],[150,.7]]);ln([[30,.45],[150,.45]],bear,1);}
+  else if(t==='ihs'){ln([[10,.3],[30,.6],[50,.3],[80,.9],[110,.3],[130,.6],[150,.3]]);ln([[30,.55],[150,.55]],bull,1);}
+  else if(t==='doubletop'){ln([[10,.8],[40,.2],[70,.8],[100,.2],[130,.8]]);ln([[10,.78],[130,.78]],bear,1);}
+  else if(t==='doublebottom'){ln([[10,.2],[40,.8],[70,.2],[100,.8],[130,.2]]);ln([[10,.22],[130,.22]],bull,1);}
+  else if(t==='tripletop'){ln([[10,.8],[30,.2],[50,.8],[70,.2],[90,.8],[110,.2],[130,.8]]);ln([[10,.79],[130,.79]],bear,1);}
+  else if(t==='triplebottom'){ln([[10,.2],[30,.8],[50,.2],[70,.8],[90,.2],[110,.8],[130,.2]]);ln([[10,.21],[130,.21]],bull,1);}
+  else if(t==='cup'){var pts=[];for(var i=0;i<=40;i++)pts.push([10+i*3.5,0.15+0.65*Math.pow((i-20)/20,2)]);ln(pts,line,1.5);ln([[150,.15],[170,.25],[185,.15]],line,1.5);}
+  else if(t==='asctri'){ln([[10,.8],[150,.2]]);ln([[10,.9],[150,.2]],bear,1);ln([[10,.8],[150,.8]],bull,1);}
+  else if(t==='desctri'){ln([[10,.2],[150,.8]]);ln([[10,.1],[150,.5]],bear,1);ln([[10,.2],[150,.2]],bull,1);}
+  else if(t==='symtri'){ln([[10,.2],[100,.5]]);ln([[10,.8],[100,.5]]);}
+  else if(t==='bullflag'){ln([[10,.9],[50,.1]],bull,2);ln([[50,.1],[100,.25]]);ln([[50,.2],[100,.35]]);}
+  else if(t==='bearflag'){ln([[10,.1],[50,.9]],bear,2);ln([[50,.9],[100,.75]]);ln([[50,.8],[100,.65]]);}
+  else if(t==='pennant'){ln([[10,.9],[50,.1]],bull,2);ln([[50,.1],[90,.4]]);ln([[50,.2],[90,.4]]);}
+  else if(t==='risingwedge'){ln([[10,.7],[150,.2]]);ln([[10,.9],[150,.4]]);}
+  else if(t==='fallingwedge'){ln([[10,.3],[150,.7]]);ln([[10,.1],[150,.6]]);}
+  else if(t==='rectangle'){c.strokeStyle=line;c.strokeRect(10,h*.2,140,h*.6);}
+  else if(t==='broadening'){ln([[80,.4],[10,.2]]);ln([[80,.4],[10,.7]]);ln([[80,.4],[150,.1]]);ln([[80,.4],[150,.9]]);}
+  else if(t==='roundbottom'){var pts=[];for(var i=0;i<=30;i++)pts.push([5+i*5,0.15+0.7*Math.pow((i-15)/15,2)]);ln(pts);}
+  else if(t==='roundtop'){var pts=[];for(var i=0;i<=30;i++)pts.push([5+i*5,0.85-0.7*Math.pow((i-15)/15,2)]);ln(pts);}
+  else if(t==='island'){candle(40,.3,.4,.2,.5,line);candle(60,.45,.4,.4,.5,line);candle(80,.3,.4,.2,.5,line);c.setLineDash([3,3]);ln([[35,.5],[85,.5]],bear,1);c.setLineDash([]);}
+  else if(t==='diamond'){ln([[80,.5],[50,.3],[20,.5],[50,.7],[80,.5],[110,.3],[140,.5],[110,.7],[80,.5]]);}
+  else if(t==='bulleng'){candle(60,.3,.5,.2,.55,bear);candle(100,.55,.1,.6,.05,bull);}
+  else if(t==='beareng'){candle(60,.6,.4,.65,.35,bull);candle(100,.35,.75,.3,.8,bear);}
+  else if(t==='hammer'){candle(80,.3,.25,.3,.9,bull);}
+  else if(t==='hangingman'){candle(80,.3,.25,.3,.9,bear);}
+  else if(t==='shootingstar'){candle(80,.75,.8,.1,.8,bear);}
+  else if(t==='invertedhammer'){candle(80,.7,.75,.1,.75,bull);}
+  else if(t==='piercingline'){candle(60,.2,.7,.15,.75,bear);candle(100,.75,.35,.8,.3,bull);}
+  else if(t==='darkcloud'){candle(60,.7,.2,.75,.15,bull);candle(100,.15,.55,.1,.6,bear);}
+  else if(t==='morningstar'){candle(40,.3,.7,.25,.75,bear);candle(80,.72,.68,.7,.7,line);candle(120,.65,.25,.7,.2,bull);}
+  else if(t==='eveningstar'){candle(40,.7,.3,.75,.25,bull);candle(80,.28,.32,.27,.33,line);candle(120,.35,.75,.3,.8,bear);}
+  else if(t==='bullharami'){candle(60,.2,.8,.15,.85,bear);candle(100,.5,.35,.55,.3,bull);}
+  else if(t==='bearharami'){candle(60,.8,.2,.85,.15,bull);candle(100,.4,.55,.35,.6,bear);}
+  else if(t==='threewhite'){candle(40,.7,.4,.75,.35,bull);candle(80,.45,.2,.5,.15,bull);candle(120,.25,.05,.3,.0,bull);}
+  else if(t==='threeblack'){candle(40,.3,.6,.25,.65,bear);candle(80,.55,.8,.5,.85,bear);candle(120,.75,.95,.7,1.0,bear);}
+  else if(t==='doji'){candle(80,.4,.4,.1,.9,line);}
+  else if(t==='longlegd'){candle(80,.45,.45,.05,.95,line);}
+  else if(t==='dragonfly'){candle(80,.2,.2,.2,.9,bull);}
+  else if(t==='gravestone'){candle(80,.8,.8,.1,.8,bear);}
+  else if(t==='bullmarub'){c.fillStyle=bull;c.fillRect(70,h*.1,20,h*.8);}
+  else if(t==='bearmarub'){c.fillStyle=bear;c.fillRect(70,h*.1,20,h*.8);}
+  else if(t==='tweezertop'){candle(60,.3,.5,.1,.55,bull);candle(100,.3,.5,.1,.55,bear);}
+  else if(t==='tweezerbottom'){candle(60,.7,.5,.95,.45,bear);candle(100,.7,.5,.95,.45,bull);}
+  else if(t==='abandonedbull'){candle(30,.2,.7,.15,.75,bear);candle(80,.65,.65,.6,.75,line);candle(120,.55,.2,.6,.15,bull);}
+  else if(t==='abandonedbear'){candle(30,.8,.3,.85,.25,bull);candle(80,.35,.35,.25,.4,line);candle(120,.45,.8,.4,.85,bear);}
+  else if(t==='threeinsideup'){candle(40,.2,.8,.15,.85,bear);candle(80,.55,.4,.6,.35,bull);candle(120,.35,.1,.4,.05,bull);}
+  else if(t==='threeinsidedown'){candle(40,.8,.2,.85,.15,bull);candle(80,.45,.6,.4,.65,bear);candle(120,.65,.9,.6,.95,bear);}
+  else if(t==='threeoutsideup'){candle(40,.4,.6,.35,.65,bear);candle(80,.65,.25,.7,.2,bull);candle(120,.3,.1,.35,.05,bull);}
+  else if(t==='threeoutsidedown'){candle(40,.6,.4,.65,.35,bull);candle(80,.35,.75,.3,.8,bear);candle(120,.7,.9,.65,.95,bear);}
+  else if(t==='threelinestrike'){candle(30,.7,.4,.75,.35,bear);candle(60,.45,.65,.4,.7,bear);candle(90,.7,.85,.65,.9,bear);candle(130,.9,.3,.95,.25,bull);}
+  else if(t==='twoblackgap'){candle(40,.3,.5,.25,.55,bear);candle(90,.7,.85,.65,.9,bear);candle(130,.88,1.0,.83,1.05,bear);}
+  else if(t==='risingthree'){candle(20,.7,.2,.75,.15,bull);candle(50,.3,.4,.25,.45,bear);candle(70,.35,.45,.3,.5,bear);candle(90,.4,.5,.35,.55,bear);candle(120,.45,.1,.5,.05,bull);}
+  else if(t==='fallingthree'){candle(20,.2,.8,.15,.85,bear);candle(50,.7,.6,.75,.55,bull);candle(70,.65,.55,.7,.5,bull);candle(90,.6,.5,.65,.45,bull);candle(120,.55,.95,.5,1.0,bear);}
+  else if(t==='bumprun'){ln([[10,.8],[50,.6],[90,.1],[130,.7],[170,.9]],line,1.5);}
+  else if(t==='taskigapup'){candle(40,.6,.2,.65,.15,bull);candle(90,.15,.05,.2,.0,bull);candle(130,.05,.18,.0,.22,bear);}
+  else if(t==='taskigapdown'){candle(40,.4,.8,.35,.85,bear);candle(90,.85,.95,.8,1.0,bear);candle(130,.95,.82,1.0,.78,bull);}
+  else if(t==='beltholdbull'){c.fillStyle=bull;c.fillRect(70,h*.2,20,h*.7);}
+  else if(t==='beltholdbear'){c.fillStyle=bear;c.fillRect(70,h*.1,20,h*.7);}
+  else if(t==='seplines'){candle(60,.2,.7,.15,.75,bear);candle(100,.7,.2,.75,.15,bull);}
+  else if(t==='sidebyside'){candle(40,.5,.2,.55,.15,bull);candle(90,.15,.05,.2,.0,bull);candle(130,.15,.05,.2,.0,bull);}
+  else if(t==='homingpigeon'){candle(60,.2,.7,.15,.75,bear);candle(100,.35,.6,.3,.65,bear);}
+  else if(t==='matchinglow'){candle(60,.2,.8,.15,.85,bear);candle(100,.4,.8,.35,.85,bear);ln([[50,.8],[140,.8]],bull,1);}
+  else if(t==='stalled'){candle(40,.7,.2,.75,.15,bull);candle(80,.15,.05,.2,.0,bull);candle(120,.04,.15,.0,.2,bear);}
+  else if(t==='sticksandwich'){candle(40,.2,.7,.15,.75,bear);candle(80,.65,.3,.7,.25,bull);candle(120,.25,.7,.2,.75,bear);}
+  else if(t==='meetingbull'){candle(60,.2,.7,.15,.75,bear);candle(100,.9,.7,.95,.65,bull);ln([[50,.7],[140,.7]],bull,1);}
+  else if(t==='meetingbear'){candle(60,.8,.3,.85,.25,bull);candle(100,.1,.3,.05,.35,bear);ln([[50,.3],[140,.3]],bear,1);}
+  else if(t==='concealingbaby'){candle(20,.2,.8,.15,.85,bear);candle(55,.2,.8,.15,.85,bear);candle(90,.15,.75,.1,.8,bear);candle(125,.1,.9,.05,.95,bear);}
+  else if(t==='ladderbottom'){candle(20,.2,.5,.15,.55,bear);candle(55,.5,.7,.45,.75,bear);candle(90,.7,.85,.65,.9,bear);candle(120,.8,.9,.78,.88,bear);candle(155,.85,.3,.9,.25,bull);}
+  else{ln([[10,.5],[90,.5]]);}
+}
+
+// ─── FILTER STATE ──────────────────────────────────────────────────────────
+let activeType='all', activeSignal='all';
+function setType(t,btn){
+  activeType=t;
+  document.querySelectorAll('.filter-btn').forEach(function(b){
+    if(['All','Reversal','Continuation','Neutral'].indexOf(b.textContent)>-1){b.classList.remove('active');}
+  });
+  btn.classList.add('active');
+  filterPatterns();
+}
+function setSignal(s,btn){
+  if(activeSignal===s){
+    activeSignal='all';
+    btn.classList.remove('bull-active','bear-active');
+  } else {
+    activeSignal=s;
+    document.getElementById('sig-bull').classList.remove('bull-active','bear-active');
+    document.getElementById('sig-bear').classList.remove('bull-active','bear-active');
+    btn.classList.add(s==='bullish'?'bull-active':'bear-active');
+  }
+  filterPatterns();
+}
+
+function filterPatterns(){
+  const q=document.getElementById('search').value.toLowerCase();
+  const filtered=patterns.filter(function(p){
+    const mT=activeType==='all'||p.type===activeType;
+    const mS=activeSignal==='all'||p.signal===activeSignal||p.signal==='neutral';
+    const mQ=!q||p.name.toLowerCase().includes(q)||p.desc.toLowerCase().includes(q);
+    return mT&&mS&&mQ;
+  });
+  document.getElementById('count').textContent=filtered.length+' pattern'+(filtered.length!==1?'s':'');
+  const grid=document.getElementById('grid');
+  grid.innerHTML='';
+  if(!filtered.length){grid.innerHTML='<div class="no-results">No patterns found</div>';return;}
+  filtered.forEach(function(p,i){
+    const card=document.createElement('div');
+    const sigClass=p.signal==='bullish'?'bull':p.signal==='bearish'?'bear':'';
+    card.className='card'+(sigClass?' '+sigClass:'');
+    const bc=p.signal==='bullish'?'badge-bull':p.signal==='bearish'?'badge-bear':'badge-neutral';
+    const sl=p.signal.charAt(0).toUpperCase()+p.signal.slice(1);
+    const tl=p.type.charAt(0).toUpperCase()+p.type.slice(1);
+    const rel=Array.from({length:5},function(_,j){return '<div class="rel-dot '+(j<p.reliability?'rel-filled':'rel-empty')+'"></div>';}).join('');
+    card.innerHTML='<div class="card-top"><div class="card-name">'+p.name+'</div><span class="badge '+bc+'">'+sl+'</span></div><div class="card-type">'+tl+'</div><canvas class="diagram" id="c'+i+'"></canvas><div class="reliability">'+rel+'</div><div class="ai-hint">✦ AI analysis on click</div>';
+    card.onclick=function(){showDetail(p);};
+    grid.appendChild(card);
+    setTimeout(function(){var cv=document.getElementById('c'+i);if(cv)drawDiagram(cv,p.drawType,cv.offsetWidth||200,70);},0);
+  });
+}
+
+// ─── AI STATE ──────────────────────────────────────────────────────────────
+let currentPattern=null;
+let conversation=[];
+let isLoading=false;
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+async function callClaude(messages){
+  const res=await fetch('/academy/api/ask-claude/',{
+    method:'POST',
+    headers:{
+      'Content-Type':'application/json',
+      'X-CSRFToken': getCookie('csrftoken')
+    },
+    body:JSON.stringify({ messages:messages })
+  });
+  const data=await res.json();
+  if(data.error) throw new Error(data.error);
+  return data.content;
+}
+
+function formatAIText(text){
+  return text
+    .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+    .split('\n\n').map(function(p){return '<p>'+p.replace(/\n/g,'<br>')+'</p>';}).join('');
+}
+
+function renderSkeleton(){
+  return '<div class="ai-loading">'+
+    '<div class="skeleton w-full" style="height:13px"></div>'+
+    '<div class="skeleton w-5/6" style="height:13px;width:83%"></div>'+
+    '<div class="skeleton w-full" style="height:13px"></div>'+
+    '<div class="skeleton w-3/4" style="height:13px;width:75%"></div>'+
+    '<div class="skeleton w-5/6" style="height:13px;width:83%"></div>'+
+    '<div class="skeleton w-2/3" style="height:13px;width:66%"></div>'+
+  '</div>';
+}
+
+function renderConversation(){
+  if(conversation.length<=2) return '<div id="conv-area"></div>';
+  var html='<div class="conversation">';
+  for(var i=2;i<conversation.length;i++){
+    var msg=conversation[i];
+    if(msg.role==='user'){
+      html+='<div class="msg user">'+msg.content+'</div>';
+    } else {
+      html+='<div class="msg ai">'+formatAIText(msg.content)+'</div>';
+    }
+  }
+  html+='</div>';
+  return html;
+}
+
+function renderAskSection(disabled){
+  return '<div class="ask-section">'+
+    '<input class="ask-input" id="ask-input" type="text" placeholder="Ask a follow-up question…" '+(disabled?'disabled':'')+' onkeydown="handleAskKey(event)"/>'+
+    '<button class="ask-btn" id="ask-btn" onclick="handleAsk()" '+(disabled?'disabled':'')+'>Ask AI</button>'+
+  '</div>';
+}
+
+function updateDetailBody(){
+  var p=currentPattern;
+  if(!p) return;
+  var bc=p.signal==='bullish'?'badge-bull':p.signal==='bearish'?'badge-bear':'badge-neutral';
+  var sl=p.signal.charAt(0).toUpperCase()+p.signal.slice(1);
+  var tl=p.type.charAt(0).toUpperCase()+p.type.slice(1);
+  var rel=Array.from({length:5},function(_,j){return '<div class="rel-dot '+(j<p.reliability?'rel-filled':'rel-empty')+'"></div>';}).join('');
+
+  // Get the initial AI text (first assistant message)
+  var aiText='';
+  var loading=false;
+  if(conversation.length<2){
+    loading=true;
+  } else {
+    aiText=conversation[1].content;
+  }
+
+  var html=
+    '<div class="detail-head">'+
+      '<div class="detail-title-row"><div class="detail-name">'+p.name+'</div><button class="close-btn" onclick="closeDetail()">×</button></div>'+
+      '<div class="detail-badges"><span class="badge '+bc+'">'+sl+'</span><span class="badge badge-neutral">'+tl+'</span><span class="badge badge-neutral">'+p.tf+'</span></div>'+
+    '</div>'+
+    '<div class="detail-body">'+
+      '<div class="detail-diagram-wrap"><canvas class="detail-diagram" id="dc"></canvas></div>'+
+      '<div class="section"><div class="section-label">Description</div><div class="section-value">'+p.desc+'</div></div>'+
+      '<div class="trade-grid">'+
+        '<div class="trade-cell entry"><div class="section-label">Entry</div><div class="section-value">'+p.entry+'</div></div>'+
+        '<div class="trade-cell stop"><div class="section-label">Stop Loss</div><div class="section-value">'+p.stop+'</div></div>'+
+        '<div class="trade-cell target"><div class="section-label">Target</div><div class="section-value">'+p.target+'</div></div>'+
+      '</div>'+
+      '<div class="section"><div class="section-label">Reliability</div><div class="reliability" style="margin-top:4px;">'+rel+'</div></div>'+
+      '<div class="ai-section">'+
+        '<div class="ai-section-header">'+
+          '<div class="ai-section-title">'+
+            '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>'+
+            'AI Teaching Note'+
+          '</div>'+
+          (loading?'<div class="ai-dot" style="margin-right:4px;"></div>':'<span style="font-size:10px;color:var(--text3);font-family:JetBrains Mono,monospace;">claude-sonnet</span>')+
+        '</div>'+
+        '<div class="ai-section-body" id="ai-note-body">'+
+          (loading?renderSkeleton():'<div class="ai-note-text">'+formatAIText(aiText)+'</div>')+
+        '</div>'+
+        (conversation.length>=2?renderConversation():'<div id="conv-area"></div>')+
+        renderAskSection(loading||isLoading)+
+      '</div>'+
+    '</div>';
+
+  document.getElementById('detail-box').innerHTML=html;
+  setTimeout(function(){var dc=document.getElementById('dc');if(dc)drawDiagram(dc,p.drawType,dc.offsetWidth||500,130);},50);
+
+  // Focus ask input if not loading
+  if(!loading&&!isLoading){
+    var inp=document.getElementById('ask-input');
+    if(inp) setTimeout(function(){inp.focus();},100);
+  }
+}
+
+async function showDetail(p){
+  currentPattern=p;
+  conversation=[];
+  isLoading=false;
+
+  // Show overlay immediately with skeleton
+  document.getElementById('overlay').classList.add('open');
+  updateDetailBody();
+
+  // Build initial prompt
+  var prompt='Give me a comprehensive teaching note for the "'+p.name+'" chart pattern. '+
+    'Pattern type: '+p.type+'. Signal: '+p.signal+'. '+
+    'Description: '+p.desc+'. '+
+    'Cover the market psychology, key requirements, common mistakes, context tips, and confirmation signals.';
+
+  conversation.push({role:'user',content:prompt});
+
+  try {
+    var aiResponse=await callClaude(conversation);
+    conversation.push({role:'assistant',content:aiResponse});
+  } catch(e){
+    conversation.push({role:'assistant',content:'Unable to connect to AI. Please check your connection and try again.'});
+  }
+
+  updateDetailBody();
+}
+
+function handleAskKey(e){
+  if(e.key==='Enter') handleAsk();
+}
+
+async function handleAsk(){
+  var inp=document.getElementById('ask-input');
+  if(!inp||!inp.value.trim()||isLoading) return;
+  var question=inp.value.trim();
+  inp.value='';
+  isLoading=true;
+
+  conversation.push({role:'user',content:question});
+
+  // Add temporary loading message
+  conversation.push({role:'assistant',content:'__loading__'});
+  updateDetailBody();
+
+  // Remove loading placeholder
+  conversation.pop();
+
+  try {
+    var aiResponse=await callClaude(conversation);
+    conversation.push({role:'assistant',content:aiResponse});
+  } catch(e){
+    conversation.push({role:'assistant',content:'Unable to get a response. Please try again.'});
+  }
+
+  isLoading=false;
+  updateDetailBody();
+
+  // Scroll conversation into view
+  setTimeout(function(){
+    var conv=document.querySelector('.conversation');
+    if(conv) conv.scrollIntoView({behavior:'smooth',block:'end'});
+  },100);
+}
+
+function closeDetail(e){
+  if(!e||e.target===document.getElementById('overlay')){
+    document.getElementById('overlay').classList.remove('open');
+    currentPattern=null;
+    conversation=[];
+    isLoading=false;
+  }
+}
+
+filterPatterns();
+</script>

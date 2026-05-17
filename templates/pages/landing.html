@@ -1,0 +1,115 @@
+{% extends 'base_public.html' %}
+{% load static %}
+
+{% block content %}
+<!-- Hero Section -->
+<section style="position: relative; overflow: hidden; padding: 10rem 5% 8rem 5%; background: rgba(10,12,16,1);">
+    <!-- Abstract Glow -->
+    <div style="position: absolute; top: -20%; right: -10%; width: 800px; height: 800px; background: radial-gradient(circle, rgba(212,175,55,0.08) 0%, transparent 70%); z-index: 0;"></div>
+
+    <div style="max-width: 1300px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 4rem; position: relative; z-index: 10; flex-wrap: wrap;">
+        
+        <!-- Left Side: Copy -->
+        <div style="flex: 1; min-width: 400px;">
+            <div style="display: inline-block; padding: 0.4rem 1rem; border: 1px solid rgba(212, 175, 55, 0.4); border-radius: 50px; color: var(--color-gold-main); font-size: 0.8rem; font-weight: bold; margin-bottom: 1.5rem; background: rgba(212,175,55,0.05);">
+                🚀 THE PAY LATER PROGRAM IS LIVE
+            </div>
+            <h1 style="font-size: 5rem; font-weight: 800; line-height: 1.1; margin-bottom: 1.5rem; letter-spacing: -2px; text-transform: uppercase;">
+                Trade Our<br>Capital. <br>
+                <span style="color: var(--color-gold-main);">Keep 80%.</span>
+            </h1>
+            <p style="font-size: 1.25rem; color: var(--color-text-muted); margin-bottom: 3rem; max-width: 500px; line-height: 1.6;">
+                Prove your edge in our simulated environment. Become a funded CEO and scale your trading career up to $200,000 without risking your own funds.
+            </p>
+            
+            <div style="display: flex; gap: 1rem;">
+                <a href="{% url 'challenges' %}" class="btn" style="background: var(--color-gold-main); color: #000; padding: 1.2rem 2.5rem; font-size: 1.1rem; border-radius: var(--radius-sm); font-weight: bold; text-decoration: none; box-shadow: 0 4px 20px rgba(212, 175, 55, 0.3);">
+                    View Accounts
+                </a>
+                <a href="{% url 'course_list' %}" class="btn" style="background: rgba(255,255,255,0.05); color: #fff; padding: 1.2rem 2.5rem; font-size: 1.1rem; border-radius: var(--radius-sm); border: 1px solid rgba(255,255,255,0.1); font-weight: bold; text-decoration: none;">
+                    The Academy
+                </a>
+            </div>
+            <div style="margin-top: 3rem; display: flex; gap: 2rem; opacity: 0.6; align-items: center; font-size: 0.9rem;">
+                <span style="font-weight: bold; letter-spacing: 2px;">MT5</span>
+                <span style="color: rgba(255,255,255,0.2);">|</span>
+                <span style="font-weight: bold; letter-spacing: 2px;">DXTRADE</span>
+                <span style="color: rgba(255,255,255,0.2);">|</span>
+                <span style="font-weight: bold; letter-spacing: 2px;">MATCH-TRADER</span>
+            </div>
+        </div>
+
+        <!-- Right Side: Massive Logo/Mockup Presentation -->
+        <div style="flex: 1; display: flex; justify-content: center; align-items: center; min-width: 400px; perspective: 1000px;">
+            <div style="
+                position: relative;
+                width: 380px; 
+                height: 650px; 
+                background: linear-gradient(145deg, rgba(20,24,33,1) 0%, rgba(10,12,16,1) 100%);
+                border-radius: 40px;
+                border: 2px solid rgba(212, 175, 55, 0.3);
+                box-shadow: 0 20px 60px rgba(0,0,0,0.8), 0 0 80px rgba(212,175,55,0.15);
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                transform: rotateY(-10deg) rotateX(5deg);
+                overflow: hidden;">
+                
+                <!-- Internal screen glow -->
+                <div style="position: absolute; top: 0; left: 0; right: 0; height: 100%; background: radial-gradient(circle at 50% 50%, rgba(212,175,55,0.15) 0%, transparent 60%);"></div>
+
+                <!-- Massive Logo -->
+                <img src="{% static 'images/ceo-logo.png' %}" alt="CEO Logo" style="width: 200px; height: auto; position: relative; z-index: 2; filter: drop-shadow(0 10px 20px rgba(0,0,0,0.5)); margin-bottom: 2rem;">
+                
+                <h3 style="color: #fff; font-size: 1.5rem; letter-spacing: 3px; position: relative; z-index: 2;">THE CEO METHOD</h3>
+                <div style="width: 60px; height: 3px; background: var(--color-gold-main); margin-top: 1rem; position: relative; z-index: 2; border-radius: 2px;"></div>
+            </div>
+        </div>
+        
+    </div>
+</section>
+
+<!-- Features Section -->
+<section style="padding: 6rem 5%; background: var(--color-bg-base); border-top: 1px solid rgba(255,255,255,0.02);">
+    <div style="max-width: 1200px; margin: 0 auto;">
+        <div style="text-align: center; margin-bottom: 5rem;">
+            <h2 style="font-size: 2.5rem; margin-bottom: 1rem;">Why Traders Choose Us</h2>
+            <p style="color: var(--color-text-muted);">Built by traders, for traders. We provide the most transparent scaling programs.</p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;">
+            <!-- Feature 1 -->
+            <div style="background: var(--color-bg-card); border: 1px solid rgba(255,255,255,0.05); padding: 2.5rem; border-radius: var(--radius-lg); text-align: left;">
+                <div style="font-size: 2.5rem; margin-bottom: 1.5rem;">⚖️</div>
+                <h3 style="font-size: 1.3rem; margin-bottom: 1rem; color: var(--color-gold-main);">Pay Later Program</h3>
+                <p style="color: var(--color-text-muted); line-height: 1.6;">Don't pay upfront. Start a $6k or $15k challenge for free. We simply deduct the double evaluation fee from your first 50% profit split.</p>
+            </div>
+            <!-- Feature 2 -->
+            <div style="background: var(--color-bg-card); border: 1px solid rgba(255,255,255,0.05); padding: 2.5rem; border-radius: var(--radius-lg); text-align: left;">
+                <div style="font-size: 2.5rem; margin-bottom: 1.5rem;">⚡</div>
+                <h3 style="font-size: 1.3rem; margin-bottom: 1rem; color: #1D9E75;">Rapid Payouts</h3>
+                <p style="color: var(--color-text-muted); line-height: 1.6;">Once you pass Phase 2 and hit your first profit threshold, request a payout instantly on-demand. No forced 30-day waiting periods.</p>
+            </div>
+            <!-- Feature 3 -->
+            <div style="background: var(--color-bg-card); border: 1px solid rgba(255,255,255,0.05); padding: 2.5rem; border-radius: var(--radius-lg); text-align: left;">
+                <div style="font-size: 2.5rem; margin-bottom: 1.5rem;">📊</div>
+                <h3 style="font-size: 1.3rem; margin-bottom: 1rem;">Advanced Analytics</h3>
+                <p style="color: var(--color-text-muted); line-height: 1.6;">Access our proprietary performance dashboard to track equity curves, win/loss ratios, and drawdowns natively within the platform.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Call to Action -->
+<section style="padding: 8rem 5%; text-align: center; background: url('{% static "images/ceo-logo.png" %}') no-repeat center center; background-size: contain; position: relative;">
+    <div style="position: absolute; inset: 0; background: rgba(10,12,16,0.95);"></div>
+    <div style="position: relative; z-index: 10; max-width: 600px; margin: 0 auto;">
+        <h2 style="font-size: 3rem; margin-bottom: 1.5rem;">Ready to get started?</h2>
+        <p style="color: var(--color-text-muted); margin-bottom: 3rem; font-size: 1.1rem;">Join thousands of funded CEOs trading globally today.</p>
+        <a href="{% url 'register' %}" class="btn" style="background: var(--color-gold-main); color: #000; padding: 1.2rem 3rem; font-size: 1.2rem; border-radius: var(--radius-sm); font-weight: bold; text-decoration: none;">
+            Create Free Account
+        </a>
+    </div>
+</section>
+{% endblock %}
