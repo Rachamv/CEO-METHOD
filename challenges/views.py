@@ -6,6 +6,7 @@ from django.utils import timezone
 import requests
 import decimal
 from django.http import JsonResponse
+from django.core.cache import cache
 
 def get_contract_size(symbol):
     if symbol in ['XAU/USD']: return 100
@@ -22,18 +23,32 @@ def calculate_pnl(symbol, diff, lot_size, current_price):
 
 def fetch_live_prices(symbols):
     if not symbols: return {}
-    symbol_str = ",".join(symbols)
+    
+    # Sort symbols so the cache key is consistent regardless of order
+    sorted_symbols = sorted(symbols)
+    symbol_str = ",".join(sorted_symbols)
+    cache_key = f"twelvedata_prices_{symbol_str}"
+    
+    cached_prices = cache.get(cache_key)
+    if cached_prices:
+        return {sym: decimal.Decimal(str(price)) for sym, price in cached_prices.items()}
+        
     url = f"https://api.twelvedata.com/price?symbol={symbol_str}&apikey={settings.TWELVEDATA_API_KEY}"
     try:
         resp = requests.get(url, timeout=5).json()
         prices = {}
-        if len(symbols) == 1:
+        if len(sorted_symbols) == 1:
             if 'price' in resp:
-                prices[symbols[0]] = decimal.Decimal(resp['price'])
+                prices[sorted_symbols[0]] = decimal.Decimal(resp['price'])
         else:
-            for sym in symbols:
+            for sym in sorted_symbols:
                 if sym in resp and 'price' in resp[sym]:
                     prices[sym] = decimal.Decimal(resp[sym]['price'])
+                    
+        if prices:
+            # Store in cache for 15 seconds
+            cache.set(cache_key, prices, 15)
+            
         return prices
     except Exception:
         return {}
@@ -222,6 +237,9 @@ def trading_terminal(request, account_id):
     account.current_balance = live_equity 
     
     # 2. Fetch technical indicators (Alpha Vantage)
+    rsi_val = None
+    sma_val = None
+    av_error = None
 
     active_trades = account.trades.filter(is_open=True).order_by('-opened_at')
     trade_history = account.trades.filter(is_open=False).order_by('-closed_at')[:5]

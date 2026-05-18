@@ -4,7 +4,7 @@ import os
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'django-insecure-scaffold-key')
-DEBUG = os.environ.get('DJANGO_DEBUG', 'True') == 'True'
+DEBUG = os.environ.get('DJANGO_DEBUG', 'False') == 'True'
 ALLOWED_HOSTS = os.environ.get('DJANGO_ALLOWED_HOSTS', '').split(',') if os.environ.get('DJANGO_ALLOWED_HOSTS') else []
 
 INSTALLED_APPS = [
@@ -131,16 +131,16 @@ JAZZMIN_UI_TWEAKS = {
 }
 
 # Stripe Configuration (Test Keys format)
-STRIPE_PUBLIC_KEY = os.environ.get('STRIPE_PUBLIC_KEY', 'pk_test_dummy_key')
-STRIPE_SECRET_KEY = os.environ.get('STRIPE_SECRET_KEY', 'sk_test_dummy_key')
-STRIPE_WEBHOOK_SECRET = os.environ.get('STRIPE_WEBHOOK_SECRET', 'whsec_dummy_key')
-STRIPE_PRO_PRICE_ID = os.environ.get('STRIPE_PRO_PRICE_ID', 'price_dummy_pro_subscription')
+STRIPE_PUBLIC_KEY = os.environ.get('STRIPE_PUBLIC_KEY', '')
+STRIPE_SECRET_KEY = os.environ.get('STRIPE_SECRET_KEY', '')
+STRIPE_WEBHOOK_SECRET = os.environ.get('STRIPE_WEBHOOK_SECRET', '')
+STRIPE_PRO_PRICE_ID = os.environ.get('STRIPE_PRO_PRICE_ID', '')
 
 # Alpha Vantage Integration
-ALPHA_VANTAGE_API_KEY = os.environ.get('ALPHA_VANTAGE_API_KEY', 'MOCZSF3NY6O6HAPU')
+ALPHA_VANTAGE_API_KEY = os.environ.get('ALPHA_VANTAGE_API_KEY', '')
 
 # Twelve Data Integration
-TWELVEDATA_API_KEY = os.environ.get('TWELVEDATA_API_KEY', '16031867bf5743bda3308e64302529e7')
+TWELVEDATA_API_KEY = os.environ.get('TWELVEDATA_API_KEY', '')
 
 # Google Gemini AI Integration
-GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', 'AIzaSyCr9_YXDUYEeMjl3bWPPKUCZlmV-FeqmZw')
+GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', '')
